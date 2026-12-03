@@ -54,8 +54,6 @@ namespace SwapIt.BLL.Rules
             var swapFee = Math.Round(settings.SwapFeePerParty, 2, MidpointRounding.AwayFromZero);
             var topUp = Math.Round(cashTopUp, 2, MidpointRounding.AwayFromZero);
 
-            // Swap platform fee is a fixed amount per party and INCLUDES shipping.
-            // Therefore, NO separate shipping fee is added for swaps (OrderParty.ShippingFee = 0).
             return new SwapFeeSnapshotDto
             {
                 SwapFeePerParty = swapFee,

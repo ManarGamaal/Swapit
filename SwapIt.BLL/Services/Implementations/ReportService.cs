@@ -34,7 +34,6 @@ namespace SwapIt.BLL.Services.Implementations
                 return Result.Fail(ErrorCode.ValidationError, "Please provide a detailed explanation of at least 10 characters.");
             }
 
-            // Target existence check
             var targetExists = dto.TargetType switch
             {
                 ReportTargetType.Listing => await _uow.Listings.Query().AnyAsync(l => l.Id == dto.TargetId && !l.IsDeleted, ct),
@@ -48,7 +47,6 @@ namespace SwapIt.BLL.Services.Implementations
                 return Result.Fail(ErrorCode.NotFound, "The reported target was not found.");
             }
 
-            // Duplicate report check
             var duplicateExists = await _uow.Reports.Query()
                 .AnyAsync(r => r.ReporterId == reporterId &&
                                r.TargetType == dto.TargetType &&

@@ -105,7 +105,6 @@ namespace SwapIt.BLL.Services.Implementations
 
         public async Task<Result> MarkReadAsync(Guid id, Guid userId, CancellationToken ct = default)
         {
-            // IDOR Protection: verifying notification belongs to user
             var notification = await _unitOfWork.Notifications.GetByIdAndUserAsync(id, userId, track: false, ct);
             if (notification == null)
                 return Result.Fail(ErrorCode.NotFound, "Notification not found.");

@@ -62,6 +62,7 @@ namespace SwapIt.PL.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Checkout(CheckoutViewModel model, CancellationToken ct)
         {
             if (!ModelState.IsValid)
@@ -217,6 +218,7 @@ namespace SwapIt.PL.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Cancel(Guid id, [FromForm] string? cancelReason = null, CancellationToken ct = default)
         {
             var res = await _saleOrderService.BuyerCancelOrderAsync(id, CurrentUserId, cancelReason, ct);
@@ -224,6 +226,7 @@ namespace SwapIt.PL.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> ConfirmReceipt(Guid id, CancellationToken ct)
         {
             var res = await _saleOrderService.BuyerConfirmReceiptAsync(id, CurrentUserId, ct);
@@ -231,6 +234,7 @@ namespace SwapIt.PL.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> ReportProblem(Guid id, [FromForm] string problemNote, CancellationToken ct)
         {
             var res = await _saleOrderService.BuyerReportProblemAsync(id, CurrentUserId, problemNote, ct);

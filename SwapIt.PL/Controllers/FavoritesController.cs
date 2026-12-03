@@ -53,6 +53,7 @@ namespace SwapIt.PL.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Toggle(Guid id, CancellationToken ct)
         {
             var res = await _favoriteService.ToggleAsync(CurrentUserId, id, ct);

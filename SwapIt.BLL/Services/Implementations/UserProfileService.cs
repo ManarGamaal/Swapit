@@ -81,7 +81,6 @@ namespace SwapIt.BLL.Services.Implementations
             _unitOfWork.Repository<ApplicationUser>().Update(user);
             await _unitOfWork.SaveChangesAsync(ct);
 
-            // Clean up old avatar if updated
             if (!string.IsNullOrWhiteSpace(oldAvatarPath) && oldAvatarPath != user.AvatarPath)
             {
                 _fileStorageService.Delete(oldAvatarPath);
@@ -138,7 +137,6 @@ namespace SwapIt.BLL.Services.Implementations
                 ReviewerName = r.Reviewer?.FullName ?? "SwapIt Member"
             }).ToList();
 
-            // Strict BR-17 compliance: Zero phone, email, or street address fields
             return Result<PublicProfileDto>.Ok(new PublicProfileDto
             {
                 UserId = user.Id,

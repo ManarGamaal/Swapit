@@ -35,7 +35,6 @@ namespace SwapIt.BLL.Services.Implementations
             };
 
             await _uow.AuditLogs.AddAsync(log, ct);
-            // Stages log in UnitOfWork without SaveChanges so it participates in caller's unit of work / transaction.
         }
     }
 }

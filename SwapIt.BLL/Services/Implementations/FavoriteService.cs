@@ -23,7 +23,6 @@ namespace SwapIt.BLL.Services.Implementations
 
         public async Task<Result<bool>> ToggleAsync(Guid userId, Guid listingId, CancellationToken ct = default)
         {
-            // Only Active listings can be favorited
             var listing = await _unitOfWork.Listings.GetByIdAsync(listingId, ct);
             if (listing == null || listing.Status != ListingStatus.Active || listing.IsDeleted)
             {

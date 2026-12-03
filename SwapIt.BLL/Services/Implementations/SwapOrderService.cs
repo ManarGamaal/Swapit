@@ -85,7 +85,6 @@ namespace SwapIt.BLL.Services.Implementations
             }).ToList();
 
             var cashTopUp = order.CashTopUp ?? 0m;
-            // Proposer pays top-up (+), Owner receives top-up (-)
             var effectiveCashTopUp = myParty.Role == PartyRole.Proposer ? cashTopUp : -cashTopUp;
 
             decimal otherRating = 5.0m;
@@ -114,7 +113,7 @@ namespace SwapIt.BLL.Services.Implementations
                 OtherPartyConfirmed = otherParty?.DetailsConfirmed ?? false,
 
                 SwapPlatformFee = myParty.PlatformFee,
-                ShippingFee = 0m, // Shipping is included in swap fee
+                ShippingFee = 0m,
                 CashTopUp = effectiveCashTopUp,
                 TotalAmountToPay = myParty.AmountToPay,
                 TotalAmountToReceive = myParty.AmountToReceive,
@@ -150,7 +149,6 @@ namespace SwapIt.BLL.Services.Implementations
                 return Result.Fail(ErrorCode.NotFound, "Party record not found.");
             }
 
-            // Snapshot address on party
             myParty.AddressLabel = address.Label;
             myParty.Street = address.Street;
             myParty.City = address.City;
@@ -161,10 +159,8 @@ namespace SwapIt.BLL.Services.Implementations
             var otherParty = order.OrderParties.FirstOrDefault(p => p.UserId != userId);
             var nowUtc = _timeProvider.GetUtcNow().UtcDateTime;
 
-            // If BOTH parties have confirmed details -> transition order to Confirmed
             if (otherParty != null && otherParty.DetailsConfirmed)
             {
-                // Both confirmed!
                 order.PaymentMethod = dto.PaymentMethod;
 
                 var history = new OrderStatusHistory
@@ -180,7 +176,6 @@ namespace SwapIt.BLL.Services.Implementations
                 order.OrderStatusHistories.Add(history);
                 order.Status = OrderStatus.Confirmed;
 
-                // Notify both parties
                 _notificationService.Create(
                     userId,
                     NotificationType.SwapDetailsConfirmed,
@@ -201,7 +196,6 @@ namespace SwapIt.BLL.Services.Implementations
             }
             else
             {
-                // Only this party confirmed so far
                 var history = new OrderStatusHistory
                 {
                     Id = Guid.NewGuid(),
@@ -305,7 +299,6 @@ namespace SwapIt.BLL.Services.Implementations
                 MyItemImagePath = myCover,
                 OtherItemImagePath = otherCover,
 
-                // Privacy (BR-17): Other user's name, rating, governorate only. No phone or street.
                 OtherUserName = otherParty?.User?.FullName ?? "Other Party",
                 OtherUserGovernorate = otherParty?.Governorate ?? string.Empty,
                 OtherUserRating = otherRating,
@@ -363,7 +356,6 @@ namespace SwapIt.BLL.Services.Implementations
             var nowUtc = _timeProvider.GetUtcNow().UtcDateTime;
             var otherParty = order.OrderParties.FirstOrDefault(p => p.UserId != userId);
 
-            // If BOTH parties have confirmed receipt -> complete order
             if (otherParty != null && otherParty.ReceiptConfirmed)
             {
                 return await _orderLifecycleService.TransitionStatusAsync(

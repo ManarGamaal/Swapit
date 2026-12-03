@@ -117,14 +117,7 @@ namespace SwapIt.BLL.DTOs.Listing
         public string? WantedDescription { get; set; }
         public decimal CashTopUp { get; set; } = 0;
 
-        /// <summary>
-        /// Existing image IDs that the user chose to keep.
-        /// </summary>
         public List<Guid> KeepImageIds { get; set; } = new();
-
-        /// <summary>
-        /// Newly uploaded images.
-        /// </summary>
         public List<FileUploadDto> NewImages { get; set; } = new();
     }
 

@@ -44,6 +44,7 @@ namespace SwapIt.PL.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(AddressFormViewModel model, CancellationToken ct)
         {
             if (!ModelState.IsValid)
@@ -85,6 +86,7 @@ namespace SwapIt.PL.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(Guid id, AddressFormViewModel model, CancellationToken ct)
         {
             if (!ModelState.IsValid)
@@ -115,6 +117,7 @@ namespace SwapIt.PL.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> SetDefault(Guid id, CancellationToken ct)
         {
             var res = await _addressService.SetDefaultAsync(CurrentUserId, id, ct);
@@ -122,6 +125,7 @@ namespace SwapIt.PL.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
         {
             var res = await _addressService.DeleteAsync(CurrentUserId, id, ct);

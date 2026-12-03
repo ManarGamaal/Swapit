@@ -124,6 +124,7 @@ namespace SwapIt.PL.Controllers
 
         [Authorize(Roles = "User")]
         [HttpPost]
+        [ValidateAntiForgeryToken]
         [RequestSizeLimit(35 * 1024 * 1024)]
         [RequestFormLimits(MultipartBodyLengthLimit = 35 * 1024 * 1024)]
         public async Task<IActionResult> Create(ListingFormViewModel model, CancellationToken ct)
@@ -225,6 +226,7 @@ namespace SwapIt.PL.Controllers
 
         [Authorize(Roles = "User")]
         [HttpPost]
+        [ValidateAntiForgeryToken]
         [RequestSizeLimit(35 * 1024 * 1024)]
         [RequestFormLimits(MultipartBodyLengthLimit = 35 * 1024 * 1024)]
         public async Task<IActionResult> Edit(Guid id, ListingFormViewModel model, CancellationToken ct)
@@ -298,6 +300,7 @@ namespace SwapIt.PL.Controllers
 
         [Authorize(Roles = "User")]
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Deactivate(Guid id, CancellationToken ct)
         {
             var res = await _listingService.DeactivateAsync(CurrentUserId, id, ct);
@@ -306,6 +309,7 @@ namespace SwapIt.PL.Controllers
 
         [Authorize(Roles = "User")]
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Reactivate(Guid id, CancellationToken ct)
         {
             var res = await _listingService.ReactivateAsync(CurrentUserId, id, ct);
@@ -314,6 +318,7 @@ namespace SwapIt.PL.Controllers
 
         [Authorize(Roles = "User")]
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
         {
             var res = await _listingService.DeleteAsync(CurrentUserId, id, ct);
