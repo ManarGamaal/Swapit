@@ -44,82 +44,84 @@ namespace SwapIt.BLL.Services.Implementations
                 return guard;
             }
 
-            var q = _uow.Repository<ApplicationUser>().Query(track: false);
+            var userQuery = _uow.Repository<ApplicationUser>().Query(track: false);
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
                 var term = filter.Search.Trim();
-                q = q.Where(u => (u.FullName != null && EF.Functions.Like(u.FullName, $"%{term}%")) ||
-                                 (u.Email != null && EF.Functions.Like(u.Email, $"%{term}%")) ||
-                                 (u.PhoneNumber != null && EF.Functions.Like(u.PhoneNumber, $"%{term}%")));
+                userQuery = userQuery.Where(u => (u.FullName != null && EF.Functions.Like(u.FullName, $"%{term}%")) ||
+                                                 (u.Email != null && EF.Functions.Like(u.Email, $"%{term}%")) ||
+                                                 (u.PhoneNumber != null && EF.Functions.Like(u.PhoneNumber, $"%{term}%")));
+            }
+
+            if (filter.UserId.HasValue)
+            {
+                userQuery = userQuery.Where(u => u.Id == filter.UserId.Value);
             }
 
             var statusFilter = filter.Status?.Trim().ToLowerInvariant() ?? "all";
             if (statusFilter == "active")
             {
-                q = q.Where(u => !u.IsBlocked);
+                userQuery = userQuery.Where(u => !u.IsBlocked);
             }
             else if (statusFilter == "blocked")
             {
-                q = q.Where(u => u.IsBlocked);
+                userQuery = userQuery.Where(u => u.IsBlocked);
             }
-
-            var totalCount = await q.CountAsync(ct);
 
             var page = Math.Max(1, filter.Page);
             var pageSize = filter.PageSize <= 0 ? 15 : filter.PageSize;
 
-            var users = await q.OrderByDescending(u => u.CreatedAt)
+            var listings = _uow.Listings.Query(track: false).IgnoreQueryFilters();
+            var orders = _uow.Orders.Query(track: false);
+            var reviews = _uow.Reviews.Query(track: false);
+
+            var q = userQuery.Select(u => new AdminUserListItemDto
+            {
+                Id = u.Id,
+                FullName = u.FullName ?? string.Empty,
+                Email = u.Email ?? string.Empty,
+                PhoneNumber = u.PhoneNumber,
+                AvatarPath = u.AvatarPath,
+                IsBlocked = u.IsBlocked,
+                CreatedAt = u.CreatedAt,
+                ListingsCount = listings.Count(l => l.OwnerId == u.Id),
+                SalesCount = orders.Count(o => o.Type == OrderType.Sale &&
+                    o.OrderParties.Any(p => p.UserId == u.Id && p.Role == PartyRole.Seller)),
+                PurchasesCount = orders.Count(o => o.Type == OrderType.Sale &&
+                    o.OrderParties.Any(p => p.UserId == u.Id && p.Role == PartyRole.Buyer)),
+                ActiveListingsCount = listings.Count(l => l.OwnerId == u.Id &&
+                    l.Status == ListingStatus.Active && !l.IsDeleted),
+                OrdersCount = orders.Count(o => o.OrderParties.Any(p => p.UserId == u.Id)),
+                RatingAverage = reviews.Where(r => r.ReviewedUserId == u.Id)
+                    .Select(r => (decimal?)r.Rating)
+                    .Average() ?? 5.0m
+            });
+
+            var roleFilter = filter.Role?.Trim().ToLowerInvariant() ?? "all";
+            if (roleFilter == "sellers")
+            {
+                q = q.Where(u => u.ListingsCount > 0 || u.SalesCount > 0);
+            }
+            else if (roleFilter == "buyers")
+            {
+                q = q.Where(u => u.PurchasesCount > 0);
+            }
+            else if (roleFilter == "both")
+            {
+                q = q.Where(u => (u.ListingsCount > 0 || u.SalesCount > 0) && u.PurchasesCount > 0);
+            }
+
+            var totalCount = await q.CountAsync(ct);
+            var items = await q.OrderByDescending(u => u.CreatedAt)
                                .Skip((page - 1) * pageSize)
                                .Take(pageSize)
                                .ToListAsync(ct);
 
-            if (users.Count == 0)
+            foreach (var user in items)
             {
-                return Result<PagedResult<AdminUserListItemDto>>.Ok(
-                    new PagedResult<AdminUserListItemDto>(new List<AdminUserListItemDto>(), totalCount, page, pageSize));
-            }
-
-            var userIds = users.Select(u => u.Id).ToList();
-
-            // Aggregated statistics for the page items
-            var activeListingsCounts = await _uow.Listings.Query(false)
-                .Where(l => userIds.Contains(l.OwnerId) && l.Status == ListingStatus.Active && !l.IsDeleted)
-                .GroupBy(l => l.OwnerId)
-                .Select(g => new { UserId = g.Key, Count = g.Count() })
-                .ToDictionaryAsync(x => x.UserId, x => x.Count, ct);
-
-            var ordersCounts = await _uow.Orders.Query(false)
-                .Where(o => o.OrderParties.Any(p => userIds.Contains(p.UserId)))
-                .SelectMany(o => o.OrderParties.Where(p => userIds.Contains(p.UserId)).Select(p => p.UserId))
-                .GroupBy(uid => uid)
-                .Select(g => new { UserId = g.Key, Count = g.Count() })
-                .ToDictionaryAsync(x => x.UserId, x => x.Count, ct);
-
-            var ratingStats = await _uow.Reviews.Query(false)
-                .Where(r => userIds.Contains(r.ReviewedUserId))
-                .GroupBy(r => r.ReviewedUserId)
-                .Select(g => new { UserId = g.Key, Avg = Math.Round((decimal)g.Average(r => r.Rating), 1) })
-                .ToDictionaryAsync(x => x.UserId, x => x.Avg, ct);
-
-            var items = new List<AdminUserListItemDto>(users.Count);
-            foreach (var u in users)
-            {
-                var isAdmin = await _identityBridge.IsAdminAsync(u.Id);
-                items.Add(new AdminUserListItemDto
-                {
-                    Id = u.Id,
-                    FullName = u.FullName ?? string.Empty,
-                    Email = u.Email ?? string.Empty,
-                    PhoneNumber = u.PhoneNumber,
-                    AvatarPath = u.AvatarPath,
-                    IsBlocked = u.IsBlocked,
-                    IsAdmin = isAdmin,
-                    CreatedAt = u.CreatedAt,
-                    ActiveListingsCount = activeListingsCounts.GetValueOrDefault(u.Id, 0),
-                    OrdersCount = ordersCounts.GetValueOrDefault(u.Id, 0),
-                    RatingAverage = ratingStats.GetValueOrDefault(u.Id, 5.0m)
-                });
+                user.IsAdmin = await _identityBridge.IsAdminAsync(user.Id);
+                user.RatingAverage = Math.Round(user.RatingAverage, 1);
             }
 
             return Result<PagedResult<AdminUserListItemDto>>.Ok(

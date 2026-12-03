@@ -17,6 +17,10 @@ namespace SwapIt.PL.ViewModels.Admin
         public decimal TotalAmount { get; set; }
         public decimal PlatformFees { get; set; }
         public string PartiesSummary { get; set; } = string.Empty;
+        public string FirstPartyName { get; set; } = string.Empty;
+        public string FirstPartyEmail { get; set; } = string.Empty;
+        public string SecondPartyName { get; set; } = string.Empty;
+        public string SecondPartyEmail { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; }
         public DateTime? CompletedAt { get; set; }
     }
@@ -25,6 +29,12 @@ namespace SwapIt.PL.ViewModels.Admin
     {
         [Display(Name = "Search")]
         public string? Search { get; set; }
+
+        [Display(Name = "Buyer")]
+        public string? BuyerSearch { get; set; }
+
+        [Display(Name = "Seller")]
+        public string? SellerSearch { get; set; }
 
         [Display(Name = "Order Type")]
         public OrderType? Type { get; set; }
@@ -103,6 +113,8 @@ namespace SwapIt.PL.ViewModels.Admin
         public string? CancelledByName { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime? CompletedAt { get; set; }
+        public DateTime? SellerPaymentConfirmedAt { get; set; }
+        public DateTime? BuyerReceiptConfirmedAt { get; set; }
 
         public List<AdminOrderPartyDetailsViewModel> Parties { get; set; } = new List<AdminOrderPartyDetailsViewModel>();
         public List<AdminOrderItemDetailsViewModel> Items { get; set; } = new List<AdminOrderItemDetailsViewModel>();

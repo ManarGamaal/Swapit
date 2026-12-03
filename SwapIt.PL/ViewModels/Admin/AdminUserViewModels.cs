@@ -13,6 +13,9 @@ namespace SwapIt.PL.ViewModels.Admin
         public bool IsBlocked { get; set; }
         public bool IsAdmin { get; set; }
         public DateTime CreatedAt { get; set; }
+        public int ListingsCount { get; set; }
+        public int SalesCount { get; set; }
+        public int PurchasesCount { get; set; }
         public int ActiveListingsCount { get; set; }
         public int OrdersCount { get; set; }
         public decimal RatingAverage { get; set; } = 5.0m;
@@ -22,6 +25,8 @@ namespace SwapIt.PL.ViewModels.Admin
     {
         public string? Search { get; set; }
         public string Status { get; set; } = "all";
+        public string Role { get; set; } = "all";
+        public Guid? UserId { get; set; }
         public IEnumerable<AdminUserListItemViewModel> Users { get; set; } = new List<AdminUserListItemViewModel>();
         public Guid CurrentAdminId { get; set; }
         public PaginationViewModel Pagination { get; set; } = new PaginationViewModel();

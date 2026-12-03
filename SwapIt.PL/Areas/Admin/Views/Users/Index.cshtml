@@ -24,9 +24,13 @@
                             <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
                             <input asp-for="Search" class="form-control form-control-sm border-start-0" placeholder="Search by name, email, or phone number..." />
                         </div>
+                        @if (Model.UserId.HasValue)
+                        {
+                            <input type="hidden" asp-for="UserId" />
+                        }
                     </div>
 
-                    <div class="col-sm-6 col-md-3">
+                    <div class="col-sm-6 col-md-2">
                         <label asp-for="Status" class="form-label small fw-semibold text-muted">Account Status</label>
                         <select asp-for="Status" class="form-select form-select-sm">
                             <option value="all">All Users</option>
@@ -35,7 +39,17 @@
                         </select>
                     </div>
 
-                    <div class="col-sm-6 col-md-3 d-flex gap-2">
+                    <div class="col-sm-6 col-md-2">
+                        <label asp-for="Role" class="form-label small fw-semibold text-muted">Marketplace Role</label>
+                        <select asp-for="Role" class="form-select form-select-sm">
+                            <option value="all">All Users</option>
+                            <option value="sellers">Sellers</option>
+                            <option value="buyers">Buyers</option>
+                            <option value="both">Both</option>
+                        </select>
+                    </div>
+
+                    <div class="col-sm-6 col-md-2 d-flex gap-2">
                         <button type="submit" class="btn btn-teal btn-sm shadow-xs flex-grow-1">
                             <i class="bi bi-funnel me-1"></i> Filter
                         </button>
@@ -109,13 +123,21 @@
 
                                     <!-- Role -->
                                     <td>
+                                        @if (user.ListingsCount > 0 || user.SalesCount > 0)
+                                        {
+                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle mb-1">Seller</span>
+                                        }
+                                        @if (user.PurchasesCount > 0)
+                                        {
+                                            <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle mb-1">Buyer</span>
+                                        }
                                         @if (user.IsAdmin)
                                         {
-                                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle mb-1">
                                                 <i class="bi bi-shield-check me-1"></i>Admin
                                             </span>
                                         }
-                                        else
+                                        @if (!user.IsAdmin && user.ListingsCount == 0 && user.SalesCount == 0 && user.PurchasesCount == 0)
                                         {
                                             <span class="badge bg-light text-muted border">Member</span>
                                         }
@@ -131,8 +153,8 @@
 
                                     <!-- Activity Counts -->
                                     <td class="small text-muted">
-                                        <div>@user.ActiveListingsCount active items</div>
-                                        <div>@user.OrdersCount orders</div>
+                                        <div>@user.ListingsCount listings (@user.ActiveListingsCount active)</div>
+                                        <div>@user.SalesCount sales · @user.PurchasesCount purchases</div>
                                     </td>
 
                                     <!-- Joined Date -->

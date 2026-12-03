@@ -122,17 +122,20 @@
             <div class="card border-0 shadow-sm rounded-3 bg-white mb-4">
                 <div class="card-header bg-white py-3 border-bottom">
                     <h2 class="h6 fw-bold text-dark mb-0">
-                        <i class="bi bi-people-fill text-teal me-2"></i>Parties & Fulfilment Details
+                        <i class="bi bi-people-fill text-teal me-2"></i>
+                        @(Model.Type == OrderType.Sale ? "Buyer & Seller Details" : "Swap Parties & Fulfilment Details")
                     </h2>
                 </div>
                 <div class="card-body p-3 p-md-4">
                     <div class="row g-4">
                         @foreach (var party in Model.Parties)
                         {
+                            var isBuyer = party.Role == PartyRole.Buyer;
+                            var isSeller = party.Role == PartyRole.Seller;
                             <div class="col-md-6">
                                 <div class="p-3 rounded-3 border bg-light-subtle h-100">
                                     <div class="d-flex align-items-center justify-content-between mb-2">
-                                        <span class="badge bg-teal-subtle text-teal border border-teal-subtle text-uppercase">
+                                        <span class="badge @(isBuyer ? "bg-primary-subtle text-primary border border-primary-subtle" : isSeller ? "bg-success-subtle text-success border border-success-subtle" : "bg-teal-subtle text-teal border border-teal-subtle") text-uppercase">
                                             @party.Role
                                         </span>
                                         <span class="small @(party.DetailsConfirmed ? "text-success" : "text-muted")">
@@ -146,6 +149,22 @@
                                         <div><i class="bi bi-envelope me-1"></i><a href="mailto:@party.Email" class="text-muted text-decoration-none">@party.Email</a></div>
                                         <div><i class="bi bi-telephone me-1"></i><strong class="text-dark">@party.PhoneNumber</strong></div>
                                     </div>
+
+                                    @if (Model.Type == OrderType.Sale && (isBuyer || isSeller))
+                                    {
+                                        var confirmationAt = isSeller ? Model.SellerPaymentConfirmedAt : Model.BuyerReceiptConfirmedAt;
+                                        <div class="small border rounded-2 bg-white p-2 mb-3">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <span class="text-muted">@(isSeller ? "Payment received" : "Order receipt")</span>
+                                                <span class="badge @(confirmationAt.HasValue ? "bg-success-subtle text-success border border-success-subtle" : "bg-warning-subtle text-warning-emphasis border")">
+                                                    @(confirmationAt.HasValue ? "Yes" : "No")
+                                                </span>
+                                            </div>
+                                            <div class="text-muted mt-1">
+                                                Confirmed at: @(confirmationAt.HasValue ? confirmationAt.Value.ToString("MMMM dd, yyyy - hh:mm tt") : "Not confirmed")
+                                            </div>
+                                        </div>
+                                    }
 
                                     <div class="p-2 rounded-2 bg-white border small mb-3">
                                         <div class="fw-semibold text-muted mb-1"><i class="bi bi-geo-alt me-1 text-teal"></i>Shipping Address:</div>

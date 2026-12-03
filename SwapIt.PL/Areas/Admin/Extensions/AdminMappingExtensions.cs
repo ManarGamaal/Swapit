@@ -21,6 +21,10 @@ namespace SwapIt.PL.Areas.Admin.Extensions
                 TotalAmount = dto.TotalAmount,
                 PlatformFees = dto.PlatformFees,
                 PartiesSummary = dto.PartiesSummary,
+                FirstPartyName = dto.FirstPartyName,
+                FirstPartyEmail = dto.FirstPartyEmail,
+                SecondPartyName = dto.SecondPartyName,
+                SecondPartyEmail = dto.SecondPartyEmail,
                 CreatedAt = dto.CreatedAt,
                 CompletedAt = dto.CompletedAt
             };
@@ -82,6 +86,8 @@ namespace SwapIt.PL.Areas.Admin.Extensions
                 CancelledByName = dto.CancelledByName,
                 CreatedAt = dto.CreatedAt,
                 CompletedAt = dto.CompletedAt,
+                SellerPaymentConfirmedAt = dto.SellerPaymentConfirmedAt,
+                BuyerReceiptConfirmedAt = dto.BuyerReceiptConfirmedAt,
                 CourierName = dto.CourierName,
                 TrackingNumber = dto.TrackingNumber,
                 InternalNote = dto.InternalNote,
@@ -154,6 +160,9 @@ namespace SwapIt.PL.Areas.Admin.Extensions
                 IsBlocked = dto.IsBlocked,
                 IsAdmin = dto.IsAdmin,
                 CreatedAt = dto.CreatedAt,
+                ListingsCount = dto.ListingsCount,
+                SalesCount = dto.SalesCount,
+                PurchasesCount = dto.PurchasesCount,
                 ActiveListingsCount = dto.ActiveListingsCount,
                 OrdersCount = dto.OrdersCount,
                 RatingAverage = dto.RatingAverage
@@ -172,6 +181,7 @@ namespace SwapIt.PL.Areas.Admin.Extensions
                 Condition = dto.Condition,
                 Price = dto.Price,
                 Governorate = dto.Governorate,
+                OwnerId = dto.OwnerId,
                 OwnerName = dto.OwnerName,
                 OwnerEmail = dto.OwnerEmail,
                 Status = dto.Status,

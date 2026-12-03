@@ -40,6 +40,8 @@ namespace SwapIt.DAL.Repositories.Interfaces
             DateTime? toDate,
             int page,
             int pageSize,
+            string? buyerSearch = null,
+            string? sellerSearch = null,
             CancellationToken ct = default);
 
         /// <summary>Retrieves comprehensive order details for administrative inspection and moderation.</summary>

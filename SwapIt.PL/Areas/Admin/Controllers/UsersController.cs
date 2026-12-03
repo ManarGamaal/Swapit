@@ -27,13 +27,22 @@ namespace SwapIt.PL.Areas.Admin.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Index(string? search, string? status = "all", int page = 1, CancellationToken ct = default)
+        public async Task<IActionResult> Index(
+            string? search,
+            string? status = "all",
+            string? role = "all",
+            Guid? userId = null,
+            int page = 1,
+            CancellationToken ct = default)
         {
             var normalizedStatus = string.IsNullOrWhiteSpace(status) ? "all" : status.ToLowerInvariant();
+            var normalizedRole = string.IsNullOrWhiteSpace(role) ? "all" : role.ToLowerInvariant();
             var filterDto = new AdminUsersFilterDto
             {
                 Search = search,
                 Status = normalizedStatus,
+                Role = normalizedRole,
+                UserId = userId,
                 Page = page < 1 ? 1 : page,
                 PageSize = 15
             };
@@ -46,6 +55,8 @@ namespace SwapIt.PL.Areas.Admin.Controllers
                 {
                     Search = search,
                     Status = normalizedStatus,
+                    Role = normalizedRole,
+                    UserId = userId,
                     CurrentAdminId = CurrentUserId
                 });
             }
@@ -54,11 +65,15 @@ namespace SwapIt.PL.Areas.Admin.Controllers
             var routeValues = new Dictionary<string, string>();
             if (!string.IsNullOrWhiteSpace(search)) routeValues["search"] = search;
             if (!string.IsNullOrWhiteSpace(status) && status != "all") routeValues["status"] = status;
+            if (!string.IsNullOrWhiteSpace(role) && role != "all") routeValues["role"] = role;
+            if (userId.HasValue) routeValues["userId"] = userId.Value.ToString();
 
             var vm = new AdminUsersIndexViewModel
             {
                 Search = search,
                 Status = normalizedStatus,
+                Role = normalizedRole,
+                UserId = userId,
                 Users = paged.Items.Select(u => u.ToViewModel()).ToList(),
                 CurrentAdminId = CurrentUserId,
                 Pagination = new PaginationViewModel

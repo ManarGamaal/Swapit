@@ -17,6 +17,7 @@ namespace SwapIt.PL.ViewModels.Admin
         public ItemCondition Condition { get; set; }
         public decimal? Price { get; set; }
         public string Governorate { get; set; } = string.Empty;
+        public Guid OwnerId { get; set; }
         public string OwnerName { get; set; } = string.Empty;
         public string OwnerEmail { get; set; } = string.Empty;
         public ListingStatus Status { get; set; }

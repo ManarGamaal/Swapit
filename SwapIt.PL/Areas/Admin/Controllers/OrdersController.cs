@@ -36,6 +36,8 @@ namespace SwapIt.PL.Areas.Admin.Controllers
             var filterDto = new AdminOrderFilterDto
             {
                 Search = filter.Search,
+                BuyerSearch = filter.BuyerSearch,
+                SellerSearch = filter.SellerSearch,
                 Type = filter.Type,
                 Status = filter.Status,
                 PaymentStatus = filter.PaymentStatus,
@@ -56,6 +58,8 @@ namespace SwapIt.PL.Areas.Admin.Controllers
             var paged = result.Value;
             var routeValues = new Dictionary<string, string>();
             if (!string.IsNullOrWhiteSpace(filter.Search)) routeValues["search"] = filter.Search;
+            if (!string.IsNullOrWhiteSpace(filter.BuyerSearch)) routeValues["buyerSearch"] = filter.BuyerSearch;
+            if (!string.IsNullOrWhiteSpace(filter.SellerSearch)) routeValues["sellerSearch"] = filter.SellerSearch;
             if (filter.Type.HasValue) routeValues["type"] = filter.Type.Value.ToString();
             if (filter.Status.HasValue) routeValues["status"] = filter.Status.Value.ToString();
             if (filter.PaymentStatus.HasValue) routeValues["paymentStatus"] = filter.PaymentStatus.Value.ToString();
@@ -91,6 +95,8 @@ namespace SwapIt.PL.Areas.Admin.Controllers
             var filterDto = new AdminOrderFilterDto
             {
                 Search = filter.Search,
+                BuyerSearch = filter.BuyerSearch,
+                SellerSearch = filter.SellerSearch,
                 Type = filter.Type,
                 Status = filter.Status,
                 PaymentStatus = filter.PaymentStatus,

@@ -16,6 +16,10 @@ namespace SwapIt.BLL.DTOs.Admin
         public decimal TotalAmount { get; set; }
         public decimal PlatformFees { get; set; }
         public string PartiesSummary { get; set; } = string.Empty;
+        public string FirstPartyName { get; set; } = string.Empty;
+        public string FirstPartyEmail { get; set; } = string.Empty;
+        public string SecondPartyName { get; set; } = string.Empty;
+        public string SecondPartyEmail { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; }
         public DateTime? CompletedAt { get; set; }
     }
@@ -23,6 +27,8 @@ namespace SwapIt.BLL.DTOs.Admin
     public class AdminOrderFilterDto
     {
         public string? Search { get; set; }
+        public string? BuyerSearch { get; set; }
+        public string? SellerSearch { get; set; }
         public OrderType? Type { get; set; }
         public OrderStatus? Status { get; set; }
         public PaymentStatus? PaymentStatus { get; set; }
@@ -91,6 +97,8 @@ namespace SwapIt.BLL.DTOs.Admin
         public string? CancelledByName { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime? CompletedAt { get; set; }
+        public DateTime? SellerPaymentConfirmedAt { get; set; }
+        public DateTime? BuyerReceiptConfirmedAt { get; set; }
 
         public List<AdminOrderPartyDetailsDto> Parties { get; set; } = new();
         public List<AdminOrderItemDetailsDto> Items { get; set; } = new();

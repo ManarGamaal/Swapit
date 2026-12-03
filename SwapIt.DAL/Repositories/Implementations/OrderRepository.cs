@@ -140,6 +140,8 @@ namespace SwapIt.DAL.Repositories.Implementations
             DateTime? toDate,
             int page,
             int pageSize,
+            string? buyerSearch = null,
+            string? sellerSearch = null,
             CancellationToken ct = default)
         {
             var q = _set.AsNoTracking();
@@ -150,6 +152,24 @@ namespace SwapIt.DAL.Repositories.Implementations
                 q = q.Where(o => EF.Functions.Like(o.OrderNumber, $"%{term}%") ||
                                  o.OrderItems.Any(i => EF.Functions.Like(i.TitleSnapshot, $"%{term}%")) ||
                                  o.OrderParties.Any(p => p.User != null && EF.Functions.Like(p.User.FullName, $"%{term}%")));
+            }
+
+            if (!string.IsNullOrWhiteSpace(buyerSearch))
+            {
+                var term = buyerSearch.Trim();
+                q = q.Where(o => o.OrderParties.Any(p => p.Role == PartyRole.Buyer &&
+                    p.User != null &&
+                    (EF.Functions.Like(p.User.FullName, $"%{term}%") ||
+                     (p.User.Email != null && EF.Functions.Like(p.User.Email, $"%{term}%")))));
+            }
+
+            if (!string.IsNullOrWhiteSpace(sellerSearch))
+            {
+                var term = sellerSearch.Trim();
+                q = q.Where(o => o.OrderParties.Any(p => p.Role == PartyRole.Seller &&
+                    p.User != null &&
+                    (EF.Functions.Like(p.User.FullName, $"%{term}%") ||
+                     (p.User.Email != null && EF.Functions.Like(p.User.Email, $"%{term}%")))));
             }
 
             if (type.HasValue)

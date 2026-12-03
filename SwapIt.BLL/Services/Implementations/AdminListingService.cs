@@ -92,6 +92,7 @@ namespace SwapIt.BLL.Services.Implementations
                 Condition = l.Condition,
                 Price = l.Price,
                 Governorate = l.Governorate,
+                OwnerId = l.OwnerId,
                 OwnerName = l.Owner?.FullName ?? string.Empty,
                 OwnerEmail = l.Owner?.Email ?? string.Empty,
                 Status = l.Status,

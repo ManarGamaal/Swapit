@@ -60,12 +60,18 @@ namespace SwapIt.BLL.Services.Implementations
                 toDate: filter.ToDate,
                 page: page,
                 pageSize: pageSize,
+                buyerSearch: filter.BuyerSearch,
+                sellerSearch: filter.SellerSearch,
                 ct: ct);
 
             var dtos = items.Select(o =>
             {
                 var parties = o.OrderParties.Select(p => p.User?.FullName ?? p.Role.ToString()).ToList();
                 var summary = string.Join(" & ", parties);
+                var firstPartyRole = o.Type == OrderType.Sale ? PartyRole.Buyer : PartyRole.Owner;
+                var secondPartyRole = o.Type == OrderType.Sale ? PartyRole.Seller : PartyRole.Proposer;
+                var firstParty = o.OrderParties.FirstOrDefault(p => p.Role == firstPartyRole);
+                var secondParty = o.OrderParties.FirstOrDefault(p => p.Role == secondPartyRole);
 
                 return new AdminOrderListItemDto
                 {
@@ -78,6 +84,10 @@ namespace SwapIt.BLL.Services.Implementations
                     TotalAmount = RevenueCalculator.CalculateOrderTotal(o),
                     PlatformFees = RevenueCalculator.CalculatePlatformRevenue(o),
                     PartiesSummary = summary,
+                    FirstPartyName = firstParty?.User?.FullName ?? firstPartyRole.ToString(),
+                    FirstPartyEmail = firstParty?.User?.Email ?? string.Empty,
+                    SecondPartyName = secondParty?.User?.FullName ?? secondPartyRole.ToString(),
+                    SecondPartyEmail = secondParty?.User?.Email ?? string.Empty,
                     CreatedAt = o.CreatedAt,
                     CompletedAt = o.CompletedAt
                 };
@@ -180,6 +190,8 @@ namespace SwapIt.BLL.Services.Implementations
                 CancelledByName = order.CancelledByUser?.FullName,
                 CreatedAt = order.CreatedAt,
                 CompletedAt = order.CompletedAt,
+                SellerPaymentConfirmedAt = order.SellerPaymentConfirmedAt,
+                BuyerReceiptConfirmedAt = order.BuyerReceiptConfirmedAt,
 
                 Parties = partyDtos,
                 Items = itemDtos,
@@ -392,6 +404,8 @@ namespace SwapIt.BLL.Services.Implementations
                 toDate: filter.ToDate,
                 page: 1,
                 pageSize: 10000,
+                buyerSearch: filter.BuyerSearch,
+                sellerSearch: filter.SellerSearch,
                 ct: ct);
 
             var headers = new[]
