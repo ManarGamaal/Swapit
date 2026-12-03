@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using SwapIt.DAL.Models;
 using SwapIt.DAL.Models.Enums;
+using Microsoft.AspNetCore.Http;
 
 namespace SwapIt.PL.ViewModels.Admin
 {
@@ -19,6 +20,7 @@ namespace SwapIt.PL.ViewModels.Admin
         public string OwnerName { get; set; } = string.Empty;
         public string OwnerEmail { get; set; } = string.Empty;
         public ListingStatus Status { get; set; }
+        public ListingApprovalStatus ApprovalStatus { get; set; }
         public bool IsDeleted { get; set; }
         public DateTime CreatedAt { get; set; }
         public int OpenOrdersCount { get; set; }
@@ -31,6 +33,7 @@ namespace SwapIt.PL.ViewModels.Admin
 
         [Display(Name = "Status")]
         public ListingStatus? Status { get; set; }
+        public ListingApprovalStatus? ApprovalStatus { get; set; }
 
         [Display(Name = "Category")]
         public Guid? CategoryId { get; set; }
@@ -60,5 +63,29 @@ namespace SwapIt.PL.ViewModels.Admin
         [StringLength(500, MinimumLength = 5, ErrorMessage = "Reason must be between 5 and 500 characters.")]
         [Display(Name = "Reason for Action")]
         public string Reason { get; set; } = string.Empty;
+    }
+
+    public class AdminListingEditViewModel
+    {
+        public Guid ListingId { get; set; }
+        [Required, StringLength(100, MinimumLength = 5)]
+        public string Title { get; set; } = string.Empty;
+        [Required, StringLength(2000, MinimumLength = 15)]
+        public string Description { get; set; } = string.Empty;
+        [Required]
+        public Guid CategoryId { get; set; }
+        public ItemCondition Condition { get; set; }
+        [Range(1, 1000000)]
+        public decimal? Price { get; set; }
+        public List<Guid> KeepImageIds { get; set; } = new();
+        public List<IFormFile>? NewImages { get; set; }
+        public List<AdminListingImageViewModel> ExistingImages { get; set; } = new();
+        public IEnumerable<Category> Categories { get; set; } = new List<Category>();
+    }
+
+    public class AdminListingImageViewModel
+    {
+        public Guid Id { get; set; }
+        public string ImagePath { get; set; } = string.Empty;
     }
 }

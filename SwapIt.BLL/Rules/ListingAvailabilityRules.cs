@@ -9,6 +9,7 @@ namespace SwapIt.BLL.Rules
         public static bool CanBuy(Listing listing, Guid? buyerUserId)
         {
             if (listing == null || listing.IsDeleted) return false;
+            if (!ListingApprovalRules.IsPubliclyVisible(listing)) return false;
             if (listing.Status != ListingStatus.Active) return false;
             if (listing.Type != ListingType.Sale && listing.Type != ListingType.Both) return false;
             if (buyerUserId.HasValue && listing.OwnerId == buyerUserId.Value) return false;
@@ -18,6 +19,7 @@ namespace SwapIt.BLL.Rules
         public static bool CanProposeSwap(Listing listing, Guid? proposerUserId)
         {
             if (listing == null || listing.IsDeleted) return false;
+            if (!ListingApprovalRules.IsPubliclyVisible(listing)) return false;
             if (listing.Status != ListingStatus.Active) return false;
             if (listing.Type != ListingType.Swap && listing.Type != ListingType.Both) return false;
             if (proposerUserId.HasValue && listing.OwnerId == proposerUserId.Value) return false;

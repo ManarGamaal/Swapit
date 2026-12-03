@@ -43,6 +43,11 @@ namespace SwapIt.DAL.Models
         public decimal CashTopUp { get; set; }
         /// <summary>Current state: Active, Reserved, Sold, Swapped, Inactive (BR-03, BR-04).</summary>
         public ListingStatus Status { get; set; } = ListingStatus.Active;
+        public ListingApprovalStatus ApprovalStatus { get; set; } = ListingApprovalStatus.Pending;
+        public string? RejectionReason { get; set; }
+        public Guid? ReviewedByAdminId { get; set; }
+        public ApplicationUser? ReviewedByAdmin { get; set; }
+        public DateTime? ReviewedAt { get; set; }
         /// <summary>Soft-delete flag; soft-deleted listings are filtered out from public queries (BR-14).</summary>
         public bool IsDeleted { get; set; } = false;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

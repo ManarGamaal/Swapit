@@ -38,7 +38,7 @@ namespace SwapIt.PL.Controllers
                 .Select(c => c.ToEntity())
                 .ToList();
 
-            var latestResult = await _listingService.GetLatestAsync(8, ct);
+            var latestResult = await _listingService.GetLatestAsync(8, ct, CurrentUserId);
             var latestListings = (latestResult.Data ?? System.Array.Empty<ListingCardDto>())
                 .Select(l => l.ToEntity())
                 .ToList();
@@ -50,7 +50,7 @@ namespace SwapIt.PL.Controllers
                 PageSize = 4,
                 SortBy = "newest"
             };
-            var swapsResult = await _listingService.BrowseAsync(swapsFilter, 1, ct);
+            var swapsResult = await _listingService.BrowseAsync(swapsFilter, 1, ct, CurrentUserId);
             var featuredSwaps = (swapsResult.Data?.Items ?? System.Array.Empty<ListingCardDto>())
                 .Select(l => l.ToEntity())
                 .ToList();
@@ -60,7 +60,7 @@ namespace SwapIt.PL.Controllers
                 Page = 1,
                 PageSize = 1
             };
-            var allActiveResult = await _listingService.BrowseAsync(allActiveFilter, 1, ct);
+            var allActiveResult = await _listingService.BrowseAsync(allActiveFilter, 1, ct, CurrentUserId);
             var totalActiveListings = allActiveResult.Data?.TotalItems ?? latestListings.Count;
             var totalActiveSwaps = swapsResult.Data?.TotalItems ?? featuredSwaps.Count;
             var totalUsers = await _userManager.Users.CountAsync(ct);

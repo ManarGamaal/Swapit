@@ -73,6 +73,7 @@ namespace SwapIt.Tests.Rules
                 Id = Guid.NewGuid(),
                 OwnerId = ownerId,
                 Status = ListingStatus.Active,
+                ApprovalStatus = ListingApprovalStatus.Approved,
                 Type = ListingType.Swap,
                 AcceptAnyCategory = false,
                 CategoryId = Guid.NewGuid()
@@ -82,6 +83,7 @@ namespace SwapIt.Tests.Rules
                 Id = Guid.NewGuid(),
                 OwnerId = proposerId,
                 Status = ListingStatus.Active,
+                ApprovalStatus = ListingApprovalStatus.Approved,
                 Type = ListingType.Swap,
                 CategoryId = disallowedCat
             };
@@ -103,6 +105,7 @@ namespace SwapIt.Tests.Rules
                 Id = Guid.NewGuid(),
                 OwnerId = ownerId,
                 Status = ListingStatus.Active,
+                ApprovalStatus = ListingApprovalStatus.Approved,
                 Type = ListingType.Swap,
                 AcceptAnyCategory = false,
                 CategoryId = Guid.NewGuid()
@@ -112,6 +115,7 @@ namespace SwapIt.Tests.Rules
                 Id = Guid.NewGuid(),
                 OwnerId = proposerId,
                 Status = ListingStatus.Active,
+                ApprovalStatus = ListingApprovalStatus.Approved,
                 Type = ListingType.Swap,
                 CategoryId = sharedCat
             };
@@ -129,6 +133,7 @@ namespace SwapIt.Tests.Rules
                 Id = Guid.NewGuid(),
                 OwnerId = ownerId,
                 Status = ListingStatus.Active,
+                ApprovalStatus = ListingApprovalStatus.Approved,
                 Type = ListingType.Sale
             };
 

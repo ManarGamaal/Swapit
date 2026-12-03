@@ -51,7 +51,7 @@ namespace SwapIt.PL.Controllers
                 PageSize = filter.PageSize <= 0 ? 12 : filter.PageSize
             };
 
-            var browseRes = await _listingService.BrowseAsync(filterDto, filterDto.Page, ct);
+            var browseRes = await _listingService.BrowseAsync(filterDto, filterDto.Page, ct, CurrentUserId);
 
             var listings = (browseRes.Data?.Items ?? Array.Empty<ListingCardDto>())
                 .Select(l => l.ToEntity())
@@ -80,7 +80,7 @@ namespace SwapIt.PL.Controllers
         [HttpGet]
         public async Task<IActionResult> Details(Guid id, CancellationToken ct)
         {
-            var res = await _listingService.GetDetailsAsync(id, CurrentUserId, ct);
+            var res = await _listingService.GetDetailsAsync(id, CurrentUserId, ct, User.IsInRole("Admin"));
             if (!res.IsSuccess || res.Data == null)
             {
                 return NotFound();
@@ -174,7 +174,7 @@ namespace SwapIt.PL.Controllers
         [HttpGet]
         public async Task<IActionResult> Edit(Guid id, CancellationToken ct)
         {
-            var res = await _listingService.GetDetailsAsync(id, CurrentUserId, ct);
+            var res = await _listingService.GetDetailsAsync(id, CurrentUserId, ct, User.IsInRole("Admin"));
             if (!res.IsSuccess || res.Data == null)
             {
                 return NotFound();
@@ -292,7 +292,9 @@ namespace SwapIt.PL.Controllers
                 ReservedCount = summary?.ReservedCount ?? 0,
                 SoldCount = summary?.SoldCount ?? 0,
                 SwappedCount = summary?.SwappedCount ?? 0,
-                InactiveCount = summary?.InactiveCount ?? 0
+                InactiveCount = summary?.InactiveCount ?? 0,
+                PendingApprovalCount = summary?.PendingApprovalCount ?? 0,
+                RejectedCount = summary?.RejectedCount ?? 0
             };
 
             return View(model);

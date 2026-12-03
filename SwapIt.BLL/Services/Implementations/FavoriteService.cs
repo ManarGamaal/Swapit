@@ -24,7 +24,8 @@ namespace SwapIt.BLL.Services.Implementations
         public async Task<Result<bool>> ToggleAsync(Guid userId, Guid listingId, CancellationToken ct = default)
         {
             var listing = await _unitOfWork.Listings.GetByIdAsync(listingId, ct);
-            if (listing == null || listing.Status != ListingStatus.Active || listing.IsDeleted)
+            if (listing == null || listing.Status != ListingStatus.Active ||
+                listing.ApprovalStatus != ListingApprovalStatus.Approved || listing.IsDeleted)
             {
                 return Result<bool>.Fail(ErrorCode.NotFound, "Listing not found or is no longer active.");
             }

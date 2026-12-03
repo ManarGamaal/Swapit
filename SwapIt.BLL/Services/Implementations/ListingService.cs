@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using SwapIt.BLL.Common;
 using SwapIt.BLL.DTOs.Category;
 using SwapIt.BLL.DTOs.Listing;
+using SwapIt.BLL.Rules;
 using SwapIt.BLL.Services.Interfaces;
 using SwapIt.DAL.Models;
 using SwapIt.DAL.Models.Enums;
@@ -35,7 +36,11 @@ namespace SwapIt.BLL.Services.Implementations
             _timeProvider = timeProvider;
         }
 
-        public async Task<Result<PagedResult<ListingCardDto>>> BrowseAsync(ListingFilterDto filter, int page = 1, CancellationToken ct = default)
+        public async Task<Result<PagedResult<ListingCardDto>>> BrowseAsync(
+            ListingFilterDto filter,
+            int page = 1,
+            CancellationToken ct = default,
+            Guid? excludeOwnerId = null)
         {
             if (page < 1) page = 1;
             const int pageSize = 12;
@@ -61,7 +66,8 @@ namespace SwapIt.BLL.Services.Implementations
                 safeSort,
                 page,
                 pageSize,
-                ct);
+                ct,
+                excludeOwnerId);
 
             var dtos = items.Select(l => new ListingCardDto
             {
@@ -98,10 +104,14 @@ namespace SwapIt.BLL.Services.Implementations
             return Result<PagedResult<ListingCardDto>>.Ok(paged);
         }
 
-        public async Task<Result<ListingDetailsDto>> GetDetailsAsync(Guid id, Guid? currentUserId = null, CancellationToken ct = default)
+        public async Task<Result<ListingDetailsDto>> GetDetailsAsync(
+            Guid id,
+            Guid? currentUserId = null,
+            CancellationToken ct = default,
+            bool isAdmin = false)
         {
             var listing = await _unitOfWork.Listings.GetDetailsAsync(id, ct);
-            if (listing == null || listing.IsDeleted)
+            if (listing == null || !ListingApprovalRules.CanView(listing, currentUserId, isAdmin))
             {
                 return Result<ListingDetailsDto>.Fail(ErrorCode.NotFound, "Listing not found.");
             }
@@ -135,7 +145,8 @@ namespace SwapIt.BLL.Services.Implementations
                 CreatedAt = s.CreatedAt
             }).ToList();
 
-            var isAvailable = listing.Status == ListingStatus.Active;
+            var isAvailable = listing.Status == ListingStatus.Active &&
+                              listing.ApprovalStatus == ListingApprovalStatus.Approved;
             var canBuy = isAvailable &&
                          (listing.ListingType == ListingType.Sale || listing.ListingType == ListingType.Both) &&
                          !isOwner &&
@@ -177,6 +188,8 @@ namespace SwapIt.BLL.Services.Implementations
                 WantedDescription = listing.WantedDescription,
                 CashTopUp = listing.CashTopUp,
                 Status = listing.Status,
+                ApprovalStatus = listing.ApprovalStatus,
+                RejectionReason = listing.RejectionReason,
                 CreatedAt = listing.CreatedAt,
                 Images = listing.ListingImages.OrderBy(i => i.SortOrder).Select(i => new ListingImageDto
                 {
@@ -235,10 +248,13 @@ namespace SwapIt.BLL.Services.Implementations
             return Result<IReadOnlyList<ListingCardDto>>.Ok(dtos);
         }
 
-        public async Task<Result<IReadOnlyList<ListingCardDto>>> GetLatestAsync(int count = 8, CancellationToken ct = default)
+        public async Task<Result<IReadOnlyList<ListingCardDto>>> GetLatestAsync(
+            int count = 8,
+            CancellationToken ct = default,
+            Guid? excludeOwnerId = null)
         {
             var (items, _) = await _unitOfWork.Listings.SearchActivePagedAsync(
-                null, null, null, null, null, null, null, "newest", 1, count, ct);
+                null, null, null, null, null, null, null, "newest", 1, count, ct, excludeOwnerId);
 
             var dtos = items.Select(l => new ListingCardDto
             {
@@ -317,7 +333,8 @@ namespace SwapIt.BLL.Services.Implementations
                 AcceptAnyCategory = dto.AcceptAnyCategory,
                 WantedDescription = dto.ListingType != ListingType.Sale ? dto.WantedDescription?.Trim() : null,
                 CashTopUp = dto.ListingType != ListingType.Sale ? Math.Max(0, dto.CashTopUp) : 0m,
-                Status = ListingStatus.Active, // New listings are Active immediately
+                Status = ListingStatus.Active,
+                ApprovalStatus = ListingApprovalStatus.Pending,
                 CreatedAt = _timeProvider.GetUtcNow().UtcDateTime
             };
 
@@ -417,6 +434,10 @@ namespace SwapIt.BLL.Services.Implementations
             listing.AcceptAnyCategory = dto.AcceptAnyCategory;
             listing.WantedDescription = dto.ListingType != ListingType.Sale ? dto.WantedDescription?.Trim() : null;
             listing.CashTopUp = dto.ListingType != ListingType.Sale ? Math.Max(0, dto.CashTopUp) : 0m;
+            listing.ApprovalStatus = ListingApprovalStatus.Pending;
+            listing.RejectionReason = null;
+            listing.ReviewedByAdminId = null;
+            listing.ReviewedAt = null;
 
             // Reconstruct ListingImages collection
             listing.ListingImages.Clear();
@@ -558,15 +579,21 @@ namespace SwapIt.BLL.Services.Implementations
             var allListings = await _unitOfWork.Listings.GetMyListingsAsync(userId, null, ct);
 
             var allCount = allListings.Count;
-            var activeCount = allListings.Count(l => l.Status == ListingStatus.Active);
+            var activeCount = allListings.Count(l => l.Status == ListingStatus.Active &&
+                                                     l.ApprovalStatus == ListingApprovalStatus.Approved);
             var reservedCount = allListings.Count(l => l.Status == ListingStatus.Reserved);
             var soldCount = allListings.Count(l => l.Status == ListingStatus.Sold);
             var swappedCount = allListings.Count(l => l.Status == ListingStatus.Swapped);
             var inactiveCount = allListings.Count(l => l.Status == ListingStatus.Inactive);
+            var pendingApprovalCount = allListings.Count(l => l.ApprovalStatus == ListingApprovalStatus.Pending);
+            var rejectedCount = allListings.Count(l => l.ApprovalStatus == ListingApprovalStatus.Rejected);
 
             var filtered = (statusFilter?.Trim().ToLowerInvariant()) switch
             {
-                "active" => allListings.Where(l => l.Status == ListingStatus.Active),
+                "active" => allListings.Where(l => l.Status == ListingStatus.Active &&
+                                                   l.ApprovalStatus == ListingApprovalStatus.Approved),
+                "pending" => allListings.Where(l => l.ApprovalStatus == ListingApprovalStatus.Pending),
+                "rejected" => allListings.Where(l => l.ApprovalStatus == ListingApprovalStatus.Rejected),
                 "reserved" => allListings.Where(l => l.Status == ListingStatus.Reserved),
                 "sold" => allListings.Where(l => l.Status == ListingStatus.Sold),
                 "swapped" => allListings.Where(l => l.Status == ListingStatus.Swapped),
@@ -592,6 +619,8 @@ namespace SwapIt.BLL.Services.Implementations
                     ListingType = l.ListingType,
                     Price = l.Price,
                     Status = l.Status,
+                    ApprovalStatus = l.ApprovalStatus,
+                    RejectionReason = l.RejectionReason,
                     Condition = l.Condition,
                     Governorate = l.Governorate,
                     CreatedAt = l.CreatedAt,
@@ -608,7 +637,9 @@ namespace SwapIt.BLL.Services.Implementations
                 ReservedCount = reservedCount,
                 SoldCount = soldCount,
                 SwappedCount = swappedCount,
-                InactiveCount = inactiveCount
+                InactiveCount = inactiveCount,
+                PendingApprovalCount = pendingApprovalCount,
+                RejectedCount = rejectedCount
             };
 
             return Result<MyListingsSummaryDto>.Ok(summary);

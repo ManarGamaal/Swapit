@@ -94,10 +94,21 @@
                         <div class="text-muted">Status</div>
                         <div>@await Html.PartialAsync("_StatusBadge", listing.Status)</div>
                     </div>
+                    @if (listing.ApprovalStatus != SwapIt.DAL.Models.Enums.ListingApprovalStatus.Approved)
+                    {
+                        <div class="col-6 col-sm-4">
+                            <div class="text-muted">Approval</div>
+                            <span class="badge @(listing.ApprovalStatus == SwapIt.DAL.Models.Enums.ListingApprovalStatus.Pending ? "bg-warning-subtle text-warning-emphasis border" : "bg-danger-subtle text-danger border")">@listing.ApprovalStatus</span>
+                        </div>
+                    }
                     <div class="col-6 col-sm-4">
                         <div class="text-muted">Deal Type</div>
                         <div>@await Html.PartialAsync("_TypeBadge", listing.ListingType)</div>
                     </div>
+                    @if (listing.ApprovalStatus == SwapIt.DAL.Models.Enums.ListingApprovalStatus.Rejected && !string.IsNullOrWhiteSpace(listing.RejectionReason))
+                    {
+                        <div class="alert alert-danger mt-3 mb-0"><strong>Rejection reason:</strong> @listing.RejectionReason</div>
+                    }
                 </div>
             </div>
         </div>

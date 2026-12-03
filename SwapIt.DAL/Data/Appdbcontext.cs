@@ -45,6 +45,7 @@ namespace SwapIt.DAL.Data
             // Store all enums as strings: improves SQL readability and protects against enum reordering
             configurationBuilder.Properties<ItemCondition>().HaveConversion<string>();
             configurationBuilder.Properties<ListingStatus>().HaveConversion<string>();
+            configurationBuilder.Properties<ListingApprovalStatus>().HaveConversion<string>();
             configurationBuilder.Properties<ListingType>().HaveConversion<string>();
             configurationBuilder.Properties<NotificationType>().HaveConversion<string>();
             configurationBuilder.Properties<OrderStatus>().HaveConversion<string>();

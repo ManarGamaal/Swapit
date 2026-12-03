@@ -175,6 +175,7 @@ namespace SwapIt.PL.Areas.Admin.Extensions
                 OwnerName = dto.OwnerName,
                 OwnerEmail = dto.OwnerEmail,
                 Status = dto.Status,
+                ApprovalStatus = dto.ApprovalStatus,
                 IsDeleted = dto.IsDeleted,
                 CreatedAt = dto.CreatedAt,
                 OpenOrdersCount = dto.OpenOrdersCount

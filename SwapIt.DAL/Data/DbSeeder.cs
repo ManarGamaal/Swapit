@@ -352,6 +352,7 @@ namespace SwapIt.DAL.Data
                     ListingType = type,
                     Price = price,
                     Status = status,
+                    ApprovalStatus = ListingApprovalStatus.Approved,
                     AcceptAnyCategory = acceptAnyCat,
                     WantedDescription = wantedDesc,
                     CashTopUp = cashTopUp,

@@ -5,6 +5,18 @@ namespace SwapIt.BLL.Rules
 {
     public static class NotificationLinks
     {
+        public static string ResolveOrderDetailsUrl(OrderType orderType, PartyRole recipientRole, Guid orderId)
+        {
+            if (orderType == OrderType.Swap)
+            {
+                return $"/SwapOrders/Details/{orderId}";
+            }
+
+            return recipientRole == PartyRole.Seller
+                ? $"/Sales/Details/{orderId}"
+                : $"/Orders/Details/{orderId}";
+        }
+
         public static string ResolveUrl(NotificationType type, string? relatedEntityType, Guid? relatedEntityId)
         {
             if (!relatedEntityId.HasValue && string.IsNullOrEmpty(relatedEntityType))
@@ -40,8 +52,7 @@ namespace SwapIt.BLL.Rules
                         : "/Swaps/Index";
 
                 case NotificationType.OrderPlaced:
-                    if (string.Equals(relatedEntityType, "Sale", StringComparison.OrdinalIgnoreCase) ||
-                        string.Equals(relatedEntityType, "Seller", StringComparison.OrdinalIgnoreCase))
+                    if (string.Equals(relatedEntityType, "Seller", StringComparison.OrdinalIgnoreCase))
                     {
                         return relatedEntityId.HasValue ? $"/Sales/Details/{relatedEntityId.Value}" : "/Sales/MySales";
                     }
@@ -58,8 +69,7 @@ namespace SwapIt.BLL.Rules
                     {
                         return relatedEntityId.HasValue ? $"/SwapOrders/Details/{relatedEntityId.Value}" : "/Swaps/Index";
                     }
-                    if (string.Equals(relatedEntityType, "Sale", StringComparison.OrdinalIgnoreCase) ||
-                        string.Equals(relatedEntityType, "Seller", StringComparison.OrdinalIgnoreCase))
+                    if (string.Equals(relatedEntityType, "Seller", StringComparison.OrdinalIgnoreCase))
                     {
                         return relatedEntityId.HasValue ? $"/Sales/Details/{relatedEntityId.Value}" : "/Sales/MySales";
                     }

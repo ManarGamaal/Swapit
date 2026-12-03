@@ -25,6 +25,7 @@ namespace SwapIt.Tests.Services
                 Title = "PlayStation 5",
                 Price = 15000m,
                 Status = ListingStatus.Active,
+                ApprovalStatus = ListingApprovalStatus.Approved,
                 Type = ListingType.Sale
             };
 

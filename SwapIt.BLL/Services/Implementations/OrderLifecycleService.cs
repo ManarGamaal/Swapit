@@ -510,12 +510,9 @@ namespace SwapIt.BLL.Services.Implementations
 
             var title = $"Order #{order.OrderNumber} {targetStatus}";
             var message = $"Your order #{order.OrderNumber} status has changed to {targetStatus}.";
-            var linkType = order.Type == OrderType.Swap ? "SwapOrder" : "Order";
-
             foreach (var party in otherParties)
             {
-                var roleLinkType = party.Role == PartyRole.Seller ? "Sale" : linkType;
-                var url = NotificationLinks.ResolveUrl(nType, roleLinkType, order.Id);
+                var url = NotificationLinks.ResolveOrderDetailsUrl(order.Type, party.Role, order.Id);
 
                 _notificationService.Create(
                     party.UserId,
@@ -524,7 +521,7 @@ namespace SwapIt.BLL.Services.Implementations
                     message,
                     url,
                     order.Id,
-                    roleLinkType);
+                    order.Type == OrderType.Swap ? "SwapOrder" : "Order");
             }
         }
     }

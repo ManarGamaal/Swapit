@@ -1,5 +1,7 @@
 using SwapIt.DAL.Models.Enums;
 using System;
+using System.Collections.Generic;
+using SwapIt.BLL.DTOs.Common;
 
 namespace SwapIt.BLL.DTOs.Admin
 {
@@ -16,6 +18,7 @@ namespace SwapIt.BLL.DTOs.Admin
         public string OwnerName { get; set; } = string.Empty;
         public string OwnerEmail { get; set; } = string.Empty;
         public ListingStatus Status { get; set; }
+        public ListingApprovalStatus ApprovalStatus { get; set; }
         public bool IsDeleted { get; set; }
         public DateTime CreatedAt { get; set; }
         public int OpenOrdersCount { get; set; }
@@ -27,6 +30,7 @@ namespace SwapIt.BLL.DTOs.Admin
         public ListingStatus? Status { get; set; }
         public Guid? CategoryId { get; set; }
         public ListingType? ListingType { get; set; }
+        public ListingApprovalStatus? ApprovalStatus { get; set; }
         public string? Governorate { get; set; }
         public Guid? OwnerId { get; set; }
         public int Page { get; set; } = 1;
@@ -37,5 +41,24 @@ namespace SwapIt.BLL.DTOs.Admin
     {
         public Guid ListingId { get; set; }
         public string Reason { get; set; } = string.Empty;
+    }
+
+    public class AdminListingEditDto
+    {
+        public Guid ListingId { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public Guid CategoryId { get; set; }
+        public ItemCondition Condition { get; set; }
+        public decimal? Price { get; set; }
+        public List<Guid> KeepImageIds { get; set; } = new();
+        public List<FileUploadDto> NewImages { get; set; } = new();
+        public List<AdminListingImageDto> ExistingImages { get; set; } = new();
+    }
+
+    public class AdminListingImageDto
+    {
+        public Guid Id { get; set; }
+        public string ImagePath { get; set; } = string.Empty;
     }
 }

@@ -238,7 +238,7 @@ namespace SwapIt.BLL.Services.Implementations
                 NotificationType.OrderPlaced,
                 $"New Sale Order: {listing.Title}",
                 $"Buyer has placed order #{orderNumber} for '{listing.Title}'. Please confirm or reject the order.",
-                NotificationLinks.ResolveUrl(NotificationType.OrderPlaced, "Sale", orderId),
+                NotificationLinks.ResolveOrderDetailsUrl(OrderType.Sale, PartyRole.Seller, orderId),
                 orderId,
                 "Sale");
 
@@ -587,6 +587,19 @@ namespace SwapIt.BLL.Services.Implementations
                 ChangedAt = nowUtc
             };
             order.OrderStatusHistories.Add(history);
+
+            var sellerParty = order.OrderParties.FirstOrDefault(p => p.Role == PartyRole.Seller);
+            if (sellerParty != null)
+            {
+                _notificationService.Create(
+                    sellerParty.UserId,
+                    NotificationType.OrderStatusChanged,
+                    $"Problem reported for order #{order.OrderNumber}",
+                    $"The buyer reported a problem: {note.Trim()}",
+                    NotificationLinks.ResolveOrderDetailsUrl(OrderType.Sale, sellerParty.Role, order.Id),
+                    order.Id,
+                    "Order");
+            }
 
             await _uow.SaveChangesAsync(ct);
             return Result.Ok();

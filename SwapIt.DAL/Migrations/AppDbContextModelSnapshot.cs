@@ -416,6 +416,10 @@ namespace SwapIt.DAL.Migrations
                     b.Property<bool>("AcceptAnyCategory")
                         .HasColumnType("bit");
 
+                    b.Property<string>("ApprovalStatus")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<decimal>("CashTopUp")
                         .ValueGeneratedOnAdd()
                         .HasPrecision(18, 2)
@@ -456,6 +460,16 @@ namespace SwapIt.DAL.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<string>("RejectionReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("ReviewedByAdminId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
                         .IsRequired()
@@ -480,6 +494,10 @@ namespace SwapIt.DAL.Migrations
                     b.HasIndex("CategoryId");
 
                     b.HasIndex("OwnerId");
+
+                    b.HasIndex("ReviewedByAdminId");
+
+                    b.HasIndex("ApprovalStatus", "Status", "CreatedAt");
 
                     b.HasIndex("Status", "CategoryId", "CreatedAt", "ListingType", "Governorate");
 
@@ -546,6 +564,10 @@ namespace SwapIt.DAL.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
                         .HasDefaultValue(false);
+
+                    b.Property<string>("Link")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("Message")
                         .IsRequired()
@@ -1167,9 +1189,16 @@ namespace SwapIt.DAL.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("SwapIt.DAL.Models.ApplicationUser", "ReviewedByAdmin")
+                        .WithMany()
+                        .HasForeignKey("ReviewedByAdminId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Category");
 
                     b.Navigation("Owner");
+
+                    b.Navigation("ReviewedByAdmin");
                 });
 
             modelBuilder.Entity("SwapIt.DAL.Models.ListingAcceptedCategory", b =>

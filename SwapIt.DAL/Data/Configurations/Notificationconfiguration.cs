@@ -17,6 +17,7 @@ namespace SwapIt.DAL.Data.Configurations
 
             builder.Property(n => n.Title).IsRequired().HasMaxLength(100);
             builder.Property(n => n.Message).IsRequired().HasMaxLength(300);
+            builder.Property(n => n.Link).HasMaxLength(500);
             builder.Property(n => n.RelatedEntityType).HasMaxLength(50);
             builder.Property(n => n.IsRead).HasDefaultValue(false);
 

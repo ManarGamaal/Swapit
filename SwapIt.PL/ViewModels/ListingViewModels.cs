@@ -122,6 +122,8 @@ namespace SwapIt.PL.ViewModels
         public ListingType ListingType { get; set; }
         public decimal? Price { get; set; }
         public ListingStatus Status { get; set; }
+        public ListingApprovalStatus ApprovalStatus { get; set; }
+        public string? RejectionReason { get; set; }
         public ItemCondition Condition { get; set; }
         public string Governorate { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; }
@@ -142,5 +144,7 @@ namespace SwapIt.PL.ViewModels
         public int SoldCount { get; set; }
         public int SwappedCount { get; set; }
         public int InactiveCount { get; set; }
+        public int PendingApprovalCount { get; set; }
+        public int RejectedCount { get; set; }
     }
 }

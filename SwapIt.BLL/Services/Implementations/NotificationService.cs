@@ -1,5 +1,6 @@
 using SwapIt.BLL.Common;
 using SwapIt.BLL.DTOs.Notification;
+using SwapIt.BLL.Rules;
 using SwapIt.BLL.Services.Interfaces;
 using SwapIt.DAL.Models;
 using SwapIt.DAL.Models.Enums;
@@ -38,6 +39,7 @@ namespace SwapIt.BLL.Services.Implementations
                 Type = type,
                 Title = title.Length > 100 ? title[..100] : title,
                 Message = message.Length > 300 ? message[..300] : message,
+                Link = link ?? NotificationLinks.ResolveUrl(type, relatedEntityType, relatedEntityId),
                 RelatedEntityId = relatedEntityId,
                 RelatedEntityType = relatedEntityType,
                 IsRead = false,
@@ -68,6 +70,7 @@ namespace SwapIt.BLL.Services.Implementations
                     Type = type,
                     Title = safeTitle,
                     Message = safeMessage,
+                    Link = link ?? NotificationLinks.ResolveUrl(type, relatedEntityType, relatedEntityId),
                     RelatedEntityId = relatedEntityId,
                     RelatedEntityType = relatedEntityType,
                     IsRead = false,
@@ -127,6 +130,7 @@ namespace SwapIt.BLL.Services.Implementations
             Type = n.Type,
             Title = n.Title,
             Message = n.Message,
+            Link = n.Link,
             IsRead = n.IsRead,
             RelatedEntityType = n.RelatedEntityType,
             RelatedEntityId = n.RelatedEntityId,

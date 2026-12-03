@@ -42,12 +42,12 @@ namespace SwapIt.BLL.Rules
                 return Result.Fail(ErrorCode.ValidationError, "You can only offer items that you own.");
             }
 
-            if (targetListing.Status != ListingStatus.Active || targetListing.IsDeleted)
+            if (!ListingApprovalRules.IsPubliclyVisible(targetListing) || targetListing.Status != ListingStatus.Active)
             {
                 return Result.Fail(ErrorCode.InvalidOperation, "The target item is not currently active for swaps.");
             }
 
-            if (offeredListing.Status != ListingStatus.Active || offeredListing.IsDeleted)
+            if (!ListingApprovalRules.IsPubliclyVisible(offeredListing) || offeredListing.Status != ListingStatus.Active)
             {
                 return Result.Fail(ErrorCode.InvalidOperation, "Your offered item is not currently active.");
             }
@@ -88,7 +88,7 @@ namespace SwapIt.BLL.Rules
             Listing offeredListing,
             IReadOnlyCollection<Guid>? targetAcceptedCategoryIds = null)
         {
-            if (offeredListing.Status != ListingStatus.Active || offeredListing.IsDeleted)
+            if (!ListingApprovalRules.IsPubliclyVisible(offeredListing) || offeredListing.Status != ListingStatus.Active)
             {
                 return (false, "Item is not currently active.");
             }

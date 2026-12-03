@@ -9,13 +9,13 @@ namespace SwapIt.BLL.Services.Interfaces
 {
     public interface IListingService
     {
-        Task<Result<PagedResult<ListingCardDto>>> BrowseAsync(ListingFilterDto filter, int page = 1, CancellationToken ct = default);
+        Task<Result<PagedResult<ListingCardDto>>> BrowseAsync(ListingFilterDto filter, int page = 1, CancellationToken ct = default, Guid? excludeOwnerId = null);
 
-        Task<Result<ListingDetailsDto>> GetDetailsAsync(Guid id, Guid? currentUserId = null, CancellationToken ct = default);
+        Task<Result<ListingDetailsDto>> GetDetailsAsync(Guid id, Guid? currentUserId = null, CancellationToken ct = default, bool isAdmin = false);
 
         Task<Result<IReadOnlyList<ListingCardDto>>> GetSimilarAsync(Guid listingId, CancellationToken ct = default);
 
-        Task<Result<IReadOnlyList<ListingCardDto>>> GetLatestAsync(int count = 8, CancellationToken ct = default);
+        Task<Result<IReadOnlyList<ListingCardDto>>> GetLatestAsync(int count = 8, CancellationToken ct = default, Guid? excludeOwnerId = null);
 
         Task<Result<Guid>> CreateAsync(Guid userId, CreateListingDto dto, CancellationToken ct = default);
 

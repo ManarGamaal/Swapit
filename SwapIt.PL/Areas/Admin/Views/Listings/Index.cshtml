@@ -9,8 +9,13 @@
     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
         <div>
             <h1 class="h3 fw-bold text-dark mb-1">Listings Moderation</h1>
-            <p class="text-muted small mb-0">Review product catalog, enforce marketplace quality, and handle deactivations or removals.</p>
+            <p class="text-muted small mb-0">Review marketplace submissions and manage listing moderation.</p>
         </div>
+    </div>
+
+    <div class="d-flex gap-2 mb-3">
+        <a asp-area="Admin" asp-controller="Listings" asp-action="Index" class="btn btn-sm @(Model.Filter.ApprovalStatus.HasValue ? "btn-outline-secondary" : "btn-teal")">All Listings</a>
+        <a asp-area="Admin" asp-controller="Listings" asp-action="Index" asp-route-approvalStatus="@ListingApprovalStatus.Pending" class="btn btn-sm @(Model.Filter.ApprovalStatus == ListingApprovalStatus.Pending ? "btn-teal" : "btn-outline-secondary")">Pending</a>
     </div>
 
     <!-- Filter Card -->
@@ -51,7 +56,14 @@
                         </select>
                     </div>
 
-                    <div class="col-sm-6 col-md-3 d-flex gap-2">
+                    <div class="col-sm-6 col-md-2">
+                        <label asp-for="Filter.ApprovalStatus" class="form-label small fw-semibold text-muted">Approval</label>
+                        <select asp-for="Filter.ApprovalStatus" class="form-select form-select-sm" asp-items="Html.GetEnumSelectList<ListingApprovalStatus>()">
+                            <option value="">All approvals</option>
+                        </select>
+                    </div>
+
+                    <div class="col-sm-6 col-md-2 d-flex gap-2">
                         <button type="submit" class="btn btn-teal btn-sm shadow-xs flex-grow-1">
                             <i class="bi bi-funnel me-1"></i> Filter
                         </button>
@@ -106,7 +118,7 @@
                                 <th>Price</th>
                                 <th>Owner</th>
                                 <th>Location</th>
-                                <th>Status</th>
+                                <th>Approval</th>
                                 <th>Open Orders</th>
                                 <th class="text-end pe-3">Actions</th>
                             </tr>
@@ -148,7 +160,9 @@
                                         }
                                         else
                                         {
-                                            <partial name="_StatusBadge" model="@item.Status" />
+                                            <span class="badge @(item.ApprovalStatus == ListingApprovalStatus.Approved ? "bg-success-subtle text-success" : item.ApprovalStatus == ListingApprovalStatus.Pending ? "bg-warning-subtle text-warning-emphasis" : "bg-danger-subtle text-danger")">
+                                                @item.ApprovalStatus
+                                            </span>
                                         }
                                     </td>
                                     <td>
@@ -165,6 +179,32 @@
                                     </td>
                                     <td class="text-end pe-3">
                                         <div class="btn-group btn-group-sm">
+                                            @if (!item.IsDeleted)
+                                            {
+                                                <a asp-area="Admin" asp-controller="Listings" asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-primary" title="Edit listing">Edit</a>
+                                            }
+                                            @if (!item.IsDeleted && item.ApprovalStatus == ListingApprovalStatus.Pending)
+                                            {
+                                                <form asp-area="Admin" asp-controller="Listings" asp-action="Approve" method="post">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="listingId" value="@item.Id" />
+                                                    <button type="submit" class="btn btn-outline-success" title="Approve listing">Approve</button>
+                                                </form>
+                                            }
+                                            @if (!item.IsDeleted && item.ApprovalStatus != ListingApprovalStatus.Approved)
+                                            {
+                                                <button type="button"
+                                                        class="btn btn-outline-danger"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#actionReasonModal"
+                                                        data-item-id="@item.Id"
+                                                        data-item-title="@item.Title"
+                                                        data-item-action="reject"
+                                                        data-item-action-title="Reject Listing"
+                                                        data-item-action-btn="Reject">
+                                                    Reject
+                                                </button>
+                                            }
                                             @if (!item.IsDeleted && item.Status == ListingStatus.Active)
                                             {
                                                 <button type="button" 
@@ -229,7 +269,7 @@
     }
 </div>
 
-<!-- Reason Modal for Deactivate / Reactivate / Remove -->
+<!-- Reason Modal for Deactivate / Reactivate / Remove / Reject -->
 <div class="modal fade" id="actionReasonModal" tabindex="-1" aria-labelledby="actionReasonModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">

@@ -181,7 +181,7 @@ namespace SwapIt.BLL.Services.Implementations
                     NotificationType.SwapDetailsConfirmed,
                     "Swap Confirmed!",
                     $"Both parties have confirmed details for Swap #{order.OrderNumber}. The order is now confirmed.",
-                    NotificationLinks.ResolveUrl(NotificationType.SwapDetailsConfirmed, "SwapOrder", order.Id),
+                    NotificationLinks.ResolveOrderDetailsUrl(order.Type, myParty.Role, order.Id),
                     order.Id,
                     "SwapOrder");
 
@@ -190,7 +190,7 @@ namespace SwapIt.BLL.Services.Implementations
                     NotificationType.SwapDetailsConfirmed,
                     "Swap Confirmed!",
                     $"Both parties have confirmed details for Swap #{order.OrderNumber}. The order is now confirmed.",
-                    NotificationLinks.ResolveUrl(NotificationType.SwapDetailsConfirmed, "SwapOrder", order.Id),
+                    NotificationLinks.ResolveOrderDetailsUrl(order.Type, otherParty.Role, order.Id),
                     order.Id,
                     "SwapOrder");
             }
@@ -215,7 +215,7 @@ namespace SwapIt.BLL.Services.Implementations
                         NotificationType.OrderStatusChanged,
                         $"Swap #{order.OrderNumber} Update",
                         "The other party has confirmed their delivery details. Please confirm yours to finalize the swap.",
-                        NotificationLinks.ResolveUrl(NotificationType.ProposalAccepted, "SwapOrder", order.Id),
+                        NotificationLinks.ResolveOrderDetailsUrl(order.Type, otherParty.Role, order.Id),
                         order.Id,
                         "SwapOrder");
                 }
@@ -387,7 +387,7 @@ namespace SwapIt.BLL.Services.Implementations
                         NotificationType.OrderStatusChanged,
                         $"Swap #{order.OrderNumber} Update",
                         "The other party has confirmed receiving their item. Please confirm receipt once yours arrives.",
-                        NotificationLinks.ResolveUrl(NotificationType.OrderDelivered, "SwapOrder", order.Id),
+                        NotificationLinks.ResolveOrderDetailsUrl(order.Type, otherParty.Role, order.Id),
                         order.Id,
                         "SwapOrder");
                 }

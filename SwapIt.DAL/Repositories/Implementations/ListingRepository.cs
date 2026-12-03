@@ -42,10 +42,17 @@ namespace SwapIt.DAL.Repositories.Implementations
             string? sortBy,
             int page,
             int pageSize,
-            CancellationToken ct = default)
+            CancellationToken ct = default,
+            Guid? excludeOwnerId = null)
         {
-            // Only Active listings are public and trade-eligible (BR-03)
-            var q = _set.AsNoTracking().Where(l => l.Status == ListingStatus.Active);
+            var q = _set.AsNoTracking().Where(l =>
+                l.Status == ListingStatus.Active &&
+                l.ApprovalStatus == ListingApprovalStatus.Approved);
+
+            if (excludeOwnerId.HasValue && excludeOwnerId.Value != Guid.Empty)
+            {
+                q = q.Where(l => l.OwnerId != excludeOwnerId.Value);
+            }
 
             if (!string.IsNullOrWhiteSpace(query))
             {
@@ -105,7 +112,9 @@ namespace SwapIt.DAL.Repositories.Implementations
         public async Task<IReadOnlyList<Listing>> GetSimilarListingsAsync(Guid listingId, Guid categoryId, int max = 4, CancellationToken ct = default)
         {
             return await _set.AsNoTracking()
-                .Where(l => l.Id != listingId && l.CategoryId == categoryId && l.Status == ListingStatus.Active)
+                .Where(l => l.Id != listingId && l.CategoryId == categoryId &&
+                            l.Status == ListingStatus.Active &&
+                            l.ApprovalStatus == ListingApprovalStatus.Approved)
                 .OrderByDescending(l => l.CreatedAt)
                 .Take(max)
                 .Include(l => l.ListingImages.OrderBy(i => i.SortOrder))
@@ -122,7 +131,10 @@ namespace SwapIt.DAL.Repositories.Implementations
             {
                 q = status.Trim().ToLowerInvariant() switch
                 {
-                    "active" => q.Where(l => l.Status == ListingStatus.Active),
+                    "active" => q.Where(l => l.Status == ListingStatus.Active &&
+                                             l.ApprovalStatus == ListingApprovalStatus.Approved),
+                    "pending" => q.Where(l => l.ApprovalStatus == ListingApprovalStatus.Pending),
+                    "rejected" => q.Where(l => l.ApprovalStatus == ListingApprovalStatus.Rejected),
                     "reserved" => q.Where(l => l.Status == ListingStatus.Reserved),
                     "sold" => q.Where(l => l.Status == ListingStatus.Sold || l.Status == ListingStatus.Swapped),
                     "inactive" => q.Where(l => l.Status == ListingStatus.Inactive),
@@ -151,7 +163,8 @@ namespace SwapIt.DAL.Repositories.Implementations
         public async Task<IReadOnlyList<Listing>> GetActiveByUserIdAsync(Guid userId, CancellationToken ct = default)
         {
             return await _set.AsNoTracking()
-                .Where(l => l.OwnerId == userId && l.Status == ListingStatus.Active)
+                .Where(l => l.OwnerId == userId && l.Status == ListingStatus.Active &&
+                            l.ApprovalStatus == ListingApprovalStatus.Approved)
                 .OrderByDescending(l => l.CreatedAt)
                 .Include(l => l.ListingImages.OrderBy(i => i.SortOrder))
                 .Include(l => l.Category)
@@ -163,6 +176,7 @@ namespace SwapIt.DAL.Repositories.Implementations
             Guid? categoryId,
             ListingStatus? status,
             ListingType? listingType,
+            ListingApprovalStatus? approvalStatus,
             int page,
             int pageSize,
             string? governorate = null,
@@ -186,6 +200,11 @@ namespace SwapIt.DAL.Repositories.Implementations
             if (status.HasValue)
             {
                 q = q.Where(l => l.Status == status.Value);
+            }
+
+            if (approvalStatus.HasValue)
+            {
+                q = q.Where(l => l.ApprovalStatus == approvalStatus.Value);
             }
 
             if (listingType.HasValue)

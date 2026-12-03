@@ -1,0 +1,83 @@
+@model SwapIt.PL.ViewModels.Admin.AdminListingEditViewModel
+@{
+    ViewData["Title"] = "Edit Listing";
+    ViewData["BreadcrumbCurrent"] = "Edit Listing";
+}
+
+<div class="container py-4">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">Edit Listing</h1>
+            <p class="text-muted mb-0">Changes made here are recorded in the audit log.</p>
+        </div>
+        <a asp-area="Admin" asp-controller="Listings" asp-action="Index" class="btn btn-outline-secondary">Back to Listings</a>
+    </div>
+
+    <form asp-area="Admin" asp-controller="Listings" asp-action="Edit" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input asp-for="ListingId" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+                <div class="mb-3">
+                    <label asp-for="Title" class="form-label">Title</label>
+                    <input asp-for="Title" class="form-control" />
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label">Description</label>
+                    <textarea asp-for="Description" class="form-control" rows="5"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label asp-for="CategoryId" class="form-label">Category</label>
+                        <select asp-for="CategoryId" class="form-select">
+                            @foreach (var category in Model.Categories)
+                            {
+                                <option value="@category.Id">@category.Name</option>
+                            }
+                        </select>
+                        <span asp-validation-for="CategoryId" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Condition" class="form-label">Condition</label>
+                        <select asp-for="Condition" class="form-select" asp-items="Html.GetEnumSelectList<ItemCondition>()"></select>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Price" class="form-label">Price (EGP)</label>
+                        <input asp-for="Price" class="form-control" />
+                        <span asp-validation-for="Price" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+                <h2 class="h5 fw-bold">Images</h2>
+                <p class="small text-muted">Keep at least one existing image or upload replacements. Up to six images are allowed.</p>
+                <div class="row g-3 mb-3">
+                    @foreach (var image in Model.ExistingImages)
+                    {
+                        <div class="col-6 col-md-3">
+                            <label class="d-block border rounded p-2 h-100">
+                                <img src="@image.ImagePath" alt="Listing image" class="img-fluid rounded mb-2" />
+                                <span class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="KeepImageIds" value="@image.Id" checked="@(Model.KeepImageIds.Contains(image.Id))" />
+                                    <span class="form-check-label">Keep image</span>
+                                </span>
+                            </label>
+                        </div>
+                    }
+                </div>
+                <label asp-for="NewImages" class="form-label">Upload new images</label>
+                <input asp-for="NewImages" type="file" class="form-control" accept="image/*" multiple />
+                <span asp-validation-for="NewImages" class="text-danger"></span>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-teal">Save Listing Changes</button>
+    </form>
+</div>

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using SwapIt.DAL.Data;
 using SwapIt.DAL.Models;
+using SwapIt.DAL.Models.Enums;
 using SwapIt.DAL.Repositories.Interfaces;
 using System;
 using System.Collections.Generic;
@@ -22,7 +23,8 @@ namespace SwapIt.DAL.Repositories.Implementations
         {
             // IDOR Protection: strictly by userId; soft-deleted listings are excluded (BR-14)
             var q = _context.Favorites.AsNoTracking()
-                .Where(f => f.UserId == userId && f.Listing != null && !f.Listing.IsDeleted);
+                .Where(f => f.UserId == userId && f.Listing != null && !f.Listing.IsDeleted &&
+                            f.Listing.ApprovalStatus == ListingApprovalStatus.Approved);
 
             var total = await q.CountAsync(ct);
 

@@ -28,7 +28,8 @@ namespace SwapIt.DAL.Repositories.Interfaces
             string? sortBy,
             int page,
             int pageSize,
-            CancellationToken ct = default);
+            CancellationToken ct = default,
+            Guid? excludeOwnerId = null);
 
         /// <summary>Retrieves up to max similar active listings within the same category (excluding current item).</summary>
         Task<IReadOnlyList<Listing>> GetSimilarListingsAsync(Guid listingId, Guid categoryId, int max = 4, CancellationToken ct = default);
@@ -47,6 +48,7 @@ namespace SwapIt.DAL.Repositories.Interfaces
             Guid? categoryId,
             ListingStatus? status,
             ListingType? listingType,
+            ListingApprovalStatus? approvalStatus,
             int page,
             int pageSize,
             string? governorate = null,

@@ -56,8 +56,7 @@
                     var isUnread = !notif.IsRead;
                     var itemBg = isUnread ? "bg-teal-subtle border-start border-4 border-teal" : "";
                     
-                    // Determine link and icon based on entity type or notification type
-                    string targetUrl = "#";
+                    string targetUrl = notif.Link ?? "#";
                     string iconClass = "bi-bell text-teal";
                     
                     switch (notif.Type)
@@ -68,9 +67,6 @@
                         case SwapIt.DAL.Models.Enums.NotificationType.ProposalCancelled:
                         case SwapIt.DAL.Models.Enums.NotificationType.ProposalClosed:
                             iconClass = "bi-arrow-left-right text-orange";
-                            targetUrl = (notif.RelatedEntityId.HasValue 
-                                ? Url.Action("Details", "SwapOrders", new { id = notif.RelatedEntityId.Value }) 
-                                : Url.Action("Index", "Swaps")) ?? "#";
                             break;
                         case SwapIt.DAL.Models.Enums.NotificationType.OrderPlaced:
                         case SwapIt.DAL.Models.Enums.NotificationType.OrderConfirmed:
@@ -80,19 +76,12 @@
                         case SwapIt.DAL.Models.Enums.NotificationType.OrderCancelled:
                         case SwapIt.DAL.Models.Enums.NotificationType.OrderStatusChanged:
                             iconClass = "bi-box-seam text-teal";
-                            targetUrl = (notif.RelatedEntityId.HasValue 
-                                ? Url.Action("Details", "Orders", new { id = notif.RelatedEntityId.Value }) 
-                                : Url.Action("MyPurchases", "Orders")) ?? "#";
                             break;
                         case SwapIt.DAL.Models.Enums.NotificationType.ReviewReceived:
                             iconClass = "bi-star-fill text-warning";
-                            targetUrl = Url.Action("Index", "Home") ?? "#";
                             break;
                         case SwapIt.DAL.Models.Enums.NotificationType.ListingDeactivated:
                             iconClass = "bi-exclamation-triangle text-danger";
-                            targetUrl = (notif.RelatedEntityId.HasValue 
-                                ? Url.Action("Details", "Listings", new { id = notif.RelatedEntityId.Value }) 
-                                : Url.Action("MyListings", "Listings")) ?? "#";
                             break;
                     }
 

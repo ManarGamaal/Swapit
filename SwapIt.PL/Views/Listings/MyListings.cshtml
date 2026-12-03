@@ -27,6 +27,16 @@
             </a>
         </li>
         <li class="nav-item">
+            <a class="nav-link py-2 px-3 small fw-semibold @(Model.ActiveTab == "pending" ? "active bg-teal" : "text-muted")" asp-controller="Listings" asp-action="MyListings" asp-route-status="pending">
+                Pending (@Model.PendingApprovalCount)
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link py-2 px-3 small fw-semibold @(Model.ActiveTab == "rejected" ? "active bg-teal" : "text-muted")" asp-controller="Listings" asp-action="MyListings" asp-route-status="rejected">
+                Rejected (@Model.RejectedCount)
+            </a>
+        </li>
+        <li class="nav-item">
             <a class="nav-link py-2 px-3 small fw-semibold @(Model.ActiveTab == "reserved" ? "active bg-teal" : "text-muted")" asp-controller="Listings" asp-action="MyListings" asp-route-status="reserved">
                 Reserved (@Model.ReservedCount)
             </a>
@@ -75,7 +85,16 @@
                             <div class="col">
                                 <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
                                     @await Html.PartialAsync("_TypeBadge", item.ListingType)
-                                    @await Html.PartialAsync("_StatusBadge", item.Status)
+                                    @if (item.ApprovalStatus == SwapIt.DAL.Models.Enums.ListingApprovalStatus.Approved)
+                                    {
+                                        @await Html.PartialAsync("_StatusBadge", item.Status)
+                                    }
+                                    else
+                                    {
+                                        <span class="badge @(item.ApprovalStatus == SwapIt.DAL.Models.Enums.ListingApprovalStatus.Pending ? "bg-warning-subtle text-warning-emphasis border" : "bg-danger-subtle text-danger border")">
+                                            @item.ApprovalStatus
+                                        </span>
+                                    }
                                     @if (item.HasOpenOrder)
                                     {
                                         <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle" title="Active checkout or swap order pending completion">
@@ -83,6 +102,10 @@
                                         </span>
                                     }
                                 </div>
+                                @if (item.ApprovalStatus == SwapIt.DAL.Models.Enums.ListingApprovalStatus.Rejected && !string.IsNullOrWhiteSpace(item.RejectionReason))
+                                {
+                                    <div class="small text-danger mt-2"><strong>Reason:</strong> @item.RejectionReason</div>
+                                }
 
                                 <h5 class="fw-bold mb-1">
                                     <a asp-controller="Listings" asp-action="Details" asp-route-id="@item.Id" class="text-dark text-decoration-none">

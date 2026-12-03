@@ -35,6 +35,7 @@ namespace SwapIt.PL.ViewComponents
                     Type = d.Type,
                     Title = d.Title,
                     Message = d.Message,
+                    Link = d.Link,
                     CreatedAt = d.CreatedAt,
                     IsRead = d.IsRead,
                     RelatedEntityType = d.RelatedEntityType,

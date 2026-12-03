@@ -16,6 +16,8 @@ namespace SwapIt.DAL.Models
         public string Title { get; set; } = string.Empty;
         /// <summary>Detailed descriptive notification message.</summary>
         public string Message { get; set; } = string.Empty;
+        /// <summary>Recipient-specific URL for opening the related notification.</summary>
+        public string? Link { get; set; }
         /// <summary>Flag indicating whether the recipient has viewed the notification.</summary>
         public bool IsRead { get; set; } = false;
         /// <summary>Name of related domain entity (e.g., "Order", "SwapProposal", "Listing").</summary>

@@ -39,7 +39,10 @@ namespace SwapIt.DAL.Models.Enums
         /// <summary>Alerts a user that a counterparty posted a review and rating for a completed order.</summary>
         ReviewReceived=14,
         /// <summary>Informs a swap party that the counterparty confirmed their shipping address/details.</summary>
-        SwapDetailsConfirmed=15
+        SwapDetailsConfirmed=15,
+        ListingApproved=16,
+        ListingRejected=17,
+        ListingEdited=18
 
         
 

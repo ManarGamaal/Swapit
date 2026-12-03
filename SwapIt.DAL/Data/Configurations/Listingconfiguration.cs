@@ -19,6 +19,7 @@ namespace SwapIt.DAL.Data.Configurations
             builder.Property(l => l.Description).IsRequired().HasMaxLength(2000);
             builder.Property(l => l.Governorate).IsRequired().HasMaxLength(50);
             builder.Property(l => l.WantedDescription).HasMaxLength(300);
+            builder.Property(l => l.RejectionReason).HasMaxLength(500);
 
             builder.Property(l => l.Price).HasColumnType("decimal(18,2)");
             builder.Property(l => l.CashTopUp).HasColumnType("decimal(18,2)").HasDefaultValue(0m);
@@ -38,6 +39,7 @@ namespace SwapIt.DAL.Data.Configurations
 
             // Composite index matching the most frequent catalog browse/search filter combination (BR-03)
             builder.HasIndex(l => new { l.Status, l.CategoryId, l.CreatedAt, l.ListingType, l.Governorate });
+            builder.HasIndex(l => new { l.ApprovalStatus, l.Status, l.CreatedAt });
             // Index on OwnerId for efficient loading of "My Listings"
             builder.HasIndex(l => l.OwnerId);
 
@@ -50,6 +52,11 @@ namespace SwapIt.DAL.Data.Configurations
             builder.HasOne(l => l.Category)
                    .WithMany(c => c.Listings)
                    .HasForeignKey(l => l.CategoryId)
+                   .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasOne(l => l.ReviewedByAdmin)
+                   .WithMany()
+                   .HasForeignKey(l => l.ReviewedByAdminId)
                    .OnDelete(DeleteBehavior.Restrict);
         }
     }
