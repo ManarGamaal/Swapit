@@ -1,0 +1,170 @@
+﻿@model SwapIt.PL.ViewModels.HomeIndexViewModel
+@{
+    ViewData["Title"] = "Buy, Sell & Swap Used Items in Egypt";
+
+    // Icon, colours and short caption for each category card (matched by category name).
+    (string Icon, string Bg, string Fg, string Sub) CategoryStyle(string? name)
+    {
+        var n = (name ?? string.Empty).ToLowerInvariant();
+        if (n.Contains("electronic")) return ("bi-laptop", "var(--primary-teal-tint)", "var(--primary-teal)", "Phones, PCs, TVs");
+        if (n.Contains("fashion")) return ("bi-handbag", "var(--accent-orange-tint)", "var(--accent-orange)", "Clothes, Shoes, Bags");
+        if (n.Contains("home") || n.Contains("garden")) return ("bi-house-door", "#E0E7FF", "#4338CA", "Furniture, Decor, Garden");
+        if (n.Contains("vehicle")) return ("bi-car-front", "#FEF3C7", "#B45309", "Cars, Bikes, Parts");
+        if (n.Contains("book") || n.Contains("hobb")) return ("bi-book", "#DCFCE7", "#15803D", "Novels, Art, Music");
+        if (n.Contains("toy") || n.Contains("gaming")) return ("bi-controller", "#FCE7F3", "#BE185D", "Toys, Games, Kids");
+        if (n.Contains("sport")) return ("bi-trophy", "#DBEAFE", "#1D4ED8", "Fitness, Outdoor, Gear");
+        if (n.Contains("other")) return ("bi-grid", "#F3F4F6", "#4B5563", "Everything else");
+        return ("bi-tag", "#F3F4F6", "#4B5563", "Browse items");
+    }
+}
+
+<!-- Hero Section -->
+<section class="py-5 bg-white border-bottom position-relative overflow-hidden">
+    <div class="container py-lg-4">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7 text-center text-lg-start">
+                <div class="d-inline-flex align-items-center gap-2 bg-teal-tint px-3 py-1 rounded-pill mb-3" style="background-color: var(--primary-teal-tint);">
+                    <i class="bi bi-stars text-teal" style="color: var(--primary-teal);"></i>
+                    <span class="small fw-bold text-teal" style="color: var(--primary-teal);">Egypt's #1 Circular Marketplace</span>
+                </div>
+                <h1 class="display-4 fw-extrabold mb-3 lh-sm text-dark">
+                    Don't Just Sell It, <span class="text-teal" style="color: var(--primary-teal);">Swap It.</span>
+                </h1>
+                <p class="lead text-muted mb-4 fs-5">
+                    Declutter your home and discover great finds. Buy pre-loved treasures, trade your gadgets and goods 1-to-1 with optional cash top-ups, or list in minutes.
+                </p>
+
+                <!-- Search Form inside Hero -->
+                <form class="hero-search p-2 bg-white rounded-4 shadow-md border mb-4" asp-controller="Listings" asp-action="Index" method="get">
+                    <div class="row g-2 align-items-center">
+                        <div class="col-12 col-md-5">
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-0"><i class="bi bi-search text-muted"></i></span>
+                                <input type="text" name="query" class="form-control border-0 bg-transparent ps-0" placeholder="What are you looking for?" />
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-4 border-start-md">
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-0"><i class="bi bi-geo-alt text-muted"></i></span>
+                                <select name="governorate" class="form-select border-0 bg-transparent ps-0">
+                                    <option value="">All Egypt</option>
+                                    @foreach (var gov in EgyptGovernorates.All)
+                                    {
+                                        <option value="@gov">@gov</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-3">
+                            <button type="submit" class="btn btn-primary w-100 py-2">
+                                Search
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Quick CTA and Badges -->
+                <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-lg-start gap-3">
+                    <a asp-controller="Listings" asp-action="Create" class="btn btn-accent px-4 py-2 fs-6 shadow-sm">
+                        <i class="bi bi-plus-circle-fill me-1"></i> List an Item
+                    </a>
+                    <a asp-controller="Listings" asp-action="Index" class="btn btn-outline-primary px-4 py-2 fs-6">
+                        <i class="bi bi-grid me-1"></i> Explore Listings
+                    </a>
+                </div>
+            </div>
+
+            <!-- Hero Graphic / Highlights -->
+            <div class="col-lg-5">
+                <div class="position-relative">
+                    <div class="card border-0 shadow-lg rounded-4 p-4 text-center" style="background-color: #0F766E; background-image: linear-gradient(135deg, #0F766E 0%, #0B5F58 100%); color: #FFFFFF;">
+                        <div class="d-flex justify-content-around mb-4">
+                            <div>
+                                <div class="fs-2 fw-extrabold">@(Model?.TotalListingsCount.ToString("N0") ?? "0")</div>
+                                <div class="small opacity-75">Active Items</div>
+                            </div>
+                            <div class="border-end border-white border-opacity-25"></div>
+                            <div>
+                                <div class="fs-2 fw-extrabold">@(Model?.TotalSwapsCount.ToString("N0") ?? "0")</div>
+                                <div class="small opacity-75">Successful Swaps</div>
+                            </div>
+                            <div class="border-end border-white border-opacity-25"></div>
+                            <div>
+                                <div class="fs-2 fw-extrabold">@(Model?.TotalUsersCount.ToString("N0") ?? "0")</div>
+                                <div class="small opacity-75">Community Members</div>
+                            </div>
+                        </div>
+
+                        @if (Model?.LatestListings != null && Model.LatestListings.Any())
+                        {
+                            var featuredHero = Model.LatestListings.First();
+                            <div class="bg-white text-dark rounded-3 p-3 text-start shadow-sm mb-3">
+                                <div class="d-flex align-items-center gap-3 mb-2">
+                                    <span class="badge @(featuredHero.ListingType == SwapIt.DAL.Models.Enums.ListingType.Sale ? "badge-sale" : featuredHero.ListingType == SwapIt.DAL.Models.Enums.ListingType.Swap ? "badge-swap" : "badge-both")">@featuredHero.ListingType</span>
+                                    <span class="small text-muted"><i class="bi bi-clock me-1"></i>Listed in @featuredHero.Governorate</span>
+                                </div>
+                                <h6 class="fw-bold mb-1 text-truncate">@featuredHero.Title</h6>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold text-teal fs-5" style="color: var(--primary-teal);">@(featuredHero.Price.HasValue && featuredHero.Price > 0 ? $"EGP {featuredHero.Price:N0}" : "Swap Only")</span>
+                                    @if (!string.IsNullOrWhiteSpace(featuredHero.WantedDescription))
+                                    {
+                                        <span class="small text-accent fw-semibold text-truncate" style="color: var(--accent-orange); max-width: 55%;"><i class="bi bi-arrow-left-right me-1"></i>@featuredHero.WantedDescription</span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="bg-white text-dark rounded-3 p-3 text-start shadow-sm mb-3">
+                                <div class="d-flex align-items-center gap-3 mb-2">
+                                    <span class="badge badge-both">Live Marketplace</span>
+                                    <span class="small text-muted"><i class="bi bi-check-circle-fill text-success me-1"></i>Database Connected</span>
+                                </div>
+                                <h6 class="fw-bold mb-1">Welcome to SwapIt</h6>
+                                <p class="small text-muted mb-0">Start by listing your first item or exploring categories.</p>
+                            </div>
+                        }
+
+                        <div class="small text-white-50">
+                            <i class="bi bi-shield-check text-warning me-1"></i>Simulated payment & escrow protection on all transactions
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Grid -->
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <h3 class="fw-bold mb-1">Explore Popular Categories</h3>
+                <p class="text-muted small mb-0">Browse through thousands of curated items available for sale or barter.</p>
+            </div>
+            <a asp-controller="Listings" asp-action="Index" class="text-teal fw-semibold small d-none d-sm-inline">
+                View all categories <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+        @if (Model?.Categories != null && Model.Categories.Any())
+        {
+            <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 g-3">
+                @foreach (var cat in Model.Categories)
+                {
+                    var style = CategoryStyle(cat.Name);
+                    <div class="col">
+                        <a asp-controller="Listings" asp-action="Index" asp-route-categoryId="@cat.Id" class="card card-hover text-center p-3 h-100 text-decoration-none border-0 shadow-xs rounded-3">
+                            <div class="rounded-circle mx-auto mb-2 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px; background-color: @style.Bg; color: @style.Fg;">
+                                <i class="bi @style.Icon fs-4"></i>
+                            </div>
+                            <span class="fw-bold text-dark small">@cat.Name</span>
+                            <span class="text-muted" style="font-size: 0.75rem;">@style.Sub</span>
+                        </a>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>
