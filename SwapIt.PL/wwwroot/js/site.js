@@ -51,13 +51,15 @@ document.addEventListener('DOMContentLoaded', function () {
     // 3b. Show / hide password toggle (eye icon) on every password field inside an input-group
     document.querySelectorAll('.input-group input[type="password"]').forEach(function (input) {
         const group = input.closest('.input-group');
-        if (!group || group.querySelector('.password-toggle')) return;
+        if (!group || input.dataset.passwordToggleInitialized === 'true') return;
+        input.dataset.passwordToggleInitialized = 'true';
 
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'btn btn-outline-secondary password-toggle no-loading';
         btn.setAttribute('aria-label', 'Show password');
         btn.setAttribute('title', 'Show password');
+        btn.setAttribute('aria-controls', input.id);
         btn.innerHTML = '<i class="bi bi-eye"></i>';
 
         btn.addEventListener('click', function () {

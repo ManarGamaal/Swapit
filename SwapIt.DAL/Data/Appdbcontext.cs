@@ -25,6 +25,7 @@ namespace SwapIt.DAL.Data
         public DbSet<ListingAcceptedCategory> ListingAcceptedCategories => Set<ListingAcceptedCategory>();
         public DbSet<ListingImage> ListingImages => Set<ListingImage>();
         public DbSet<Notification> Notifications => Set<Notification>();
+        public DbSet<PasswordChangeVerification> PasswordChangeVerifications => Set<PasswordChangeVerification>();
         public DbSet<Order> Orders => Set<Order>();
         public DbSet<OrderItem> OrderItems => Set<OrderItem>();
         public DbSet<OrderNote> OrderNotes => Set<OrderNote>();

@@ -42,7 +42,8 @@ namespace SwapIt.DAL.Models.Enums
         SwapDetailsConfirmed=15,
         ListingApproved=16,
         ListingRejected=17,
-        ListingEdited=18
+        ListingEdited=18,
+        SecurityAlert=19
 
         
 

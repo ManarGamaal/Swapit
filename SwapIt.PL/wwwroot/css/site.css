@@ -933,3 +933,8 @@ a:hover {
 .btn.favorite-toggle.active {
   color: #EF4444;
 }
+
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}

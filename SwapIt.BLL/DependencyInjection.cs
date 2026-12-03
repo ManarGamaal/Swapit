@@ -36,6 +36,8 @@ namespace SwapIt.BLL
             services.AddScoped<IFeeService, FeeService>();
             services.AddScoped<IFileStorageService, FileStorageService>();
             services.AddScoped<INotificationService, NotificationService>();
+            services.AddScoped<IEmailService, DemoEmailService>();
+            services.AddScoped<IPasswordChangeVerificationService, PasswordChangeVerificationService>();
             services.AddScoped<ICategoryService, CategoryService>();
             services.AddScoped<IAddressService, AddressService>();
             services.AddScoped<IUserProfileService, UserProfileService>();
@@ -76,6 +78,8 @@ namespace SwapIt.BLL
             services.AddScoped<IFeeService, FeeService>();
             services.AddScoped<IFileStorageService, FileStorageService>();
             services.AddScoped<INotificationService, NotificationService>();
+            services.AddScoped<IEmailService, DemoEmailService>();
+            services.AddScoped<IPasswordChangeVerificationService, PasswordChangeVerificationService>();
             services.AddScoped<ICategoryService, CategoryService>();
             services.AddScoped<IAddressService, AddressService>();
             services.AddScoped<IUserProfileService, UserProfileService>();

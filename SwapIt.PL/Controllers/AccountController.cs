@@ -2,14 +2,19 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using SwapIt.BLL.DTOs.Admin;
 using SwapIt.BLL.DTOs.User;
 using SwapIt.BLL.Services.Interfaces;
 using SwapIt.DAL.Models;
+using SwapIt.DAL.Models.Enums;
+using SwapIt.DAL.Repositories.Interfaces;
 using SwapIt.PL.Extensions;
 using SwapIt.PL.ViewModels;
 using System;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -20,19 +25,36 @@ namespace SwapIt.PL.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly IUserProfileService _userProfileService;
+        private readonly IPasswordChangeVerificationService _passwordChangeVerificationService;
+        private readonly IAuditService _auditService;
+        private readonly INotificationService _notificationService;
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly IConfiguration _configuration;
         private readonly IHostEnvironment _environment;
         private readonly ILogger<AccountController> _logger;
+        private const string PendingPasswordChangeKey = "PendingPasswordChange";
+        private const string DemoVerificationCodeKey = "PasswordChangeDemoCode";
 
         public AccountController(
             UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager,
             IUserProfileService userProfileService,
+            IPasswordChangeVerificationService passwordChangeVerificationService,
+            IAuditService auditService,
+            INotificationService notificationService,
+            IUnitOfWork unitOfWork,
+            IConfiguration configuration,
             IHostEnvironment environment,
             ILogger<AccountController> logger)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _userProfileService = userProfileService;
+            _passwordChangeVerificationService = passwordChangeVerificationService;
+            _auditService = auditService;
+            _notificationService = notificationService;
+            _unitOfWork = unitOfWork;
+            _configuration = configuration;
             _environment = environment;
             _logger = logger;
         }
@@ -252,9 +274,117 @@ namespace SwapIt.PL.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model)
         {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return NotFound();
+            }
+
+            if (string.IsNullOrEmpty(model.CurrentPassword) ||
+                !await _userManager.CheckPasswordAsync(user, model.CurrentPassword))
+            {
+                ModelState.AddModelError(nameof(model.CurrentPassword), "The current password is incorrect.");
+                return View(model);
+            }
+
             if (!ModelState.IsValid)
             {
                 return View(model);
+            }
+
+            foreach (var validator in _userManager.PasswordValidators)
+            {
+                var validationResult = await validator.ValidateAsync(_userManager, user, model.NewPassword);
+                foreach (var error in validationResult.Errors)
+                {
+                    ModelState.AddModelError(nameof(model.NewPassword), error.Description);
+                }
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var passwordResetToken = await _userManager.GeneratePasswordResetTokenAsync(user);
+            var sendResult = await _passwordChangeVerificationService.SendCodeAsync(
+                user.Id,
+                user.Email ?? string.Empty,
+                HttpContext.RequestAborted);
+            if (sendResult.Status == PasswordChangeVerificationStatus.RateLimited)
+            {
+                ModelState.AddModelError(string.Empty, $"Please wait {sendResult.ResendWaitSeconds} seconds before requesting another code.");
+                return View(model);
+            }
+
+            TempData[PendingPasswordChangeKey] = JsonSerializer.Serialize(
+                new PendingPasswordChange(
+                    user.Id,
+                    model.NewPassword,
+                    passwordResetToken));
+            StoreDemoCode(sendResult.Code);
+            return RedirectToAction(nameof(VerifyPasswordChange));
+        }
+
+        [Authorize]
+        [HttpGet]
+        public async Task<IActionResult> VerifyPasswordChange(CancellationToken ct)
+        {
+            var pending = GetPendingPasswordChange();
+            if (pending == null || pending.UserId != CurrentUserId)
+            {
+                TempData.Remove(PendingPasswordChangeKey);
+                return RedirectToAction(nameof(ChangePassword));
+            }
+
+            var resendWait = await _passwordChangeVerificationService.GetResendWaitSecondsAsync(pending.UserId, ct);
+            if (resendWait == null)
+            {
+                TempData.Remove(PendingPasswordChangeKey);
+                return RedirectToAction(nameof(ChangePassword));
+            }
+
+            return View(CreateVerificationViewModel(TempData.Peek(DemoVerificationCodeKey) as string, resendWait.Value));
+        }
+
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> VerifyPasswordChange(VerifyPasswordChangeViewModel model, CancellationToken ct)
+        {
+            var pending = GetPendingPasswordChange();
+            if (pending == null || pending.UserId != CurrentUserId)
+            {
+                TempData.Remove(PendingPasswordChangeKey);
+                return RedirectToAction(nameof(ChangePassword));
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return await ReturnVerificationViewAsync(model, pending.UserId, ct);
+            }
+
+            var verificationResult = await _passwordChangeVerificationService.VerifyCodeAsync(
+                pending.UserId,
+                model.Code,
+                ct);
+            if (verificationResult.Status != PasswordChangeVerificationStatus.Verified)
+            {
+                var message = verificationResult.Status switch
+                {
+                    PasswordChangeVerificationStatus.Expired => "This code has expired. Request a new code to continue.",
+                    PasswordChangeVerificationStatus.MaxAttemptsReached => "Too many incorrect attempts. Request a new code to continue.",
+                    PasswordChangeVerificationStatus.NotFound => "Your verification request is no longer available. Start again.",
+                    _ => "The verification code is incorrect."
+                };
+                ModelState.AddModelError(nameof(model.Code), message);
+                if (verificationResult.Status == PasswordChangeVerificationStatus.NotFound)
+                {
+                    TempData.Remove(PendingPasswordChangeKey);
+                    return RedirectToAction(nameof(ChangePassword));
+                }
+
+                return await ReturnVerificationViewAsync(model, pending.UserId, ct);
             }
 
             var user = await _userManager.GetUserAsync(User);
@@ -263,23 +393,133 @@ namespace SwapIt.PL.Controllers
                 return NotFound();
             }
 
-            var result = await _userManager.ChangePasswordAsync(user, model.CurrentPassword, model.NewPassword);
+            var result = await _userManager.ResetPasswordAsync(user, pending.PasswordResetToken, pending.NewPassword);
             if (!result.Succeeded)
             {
-                foreach (var err in result.Errors)
+                foreach (var error in result.Errors)
                 {
-                    ModelState.AddModelError(string.Empty, err.Description);
+                    ModelState.AddModelError(string.Empty, error.Description);
                 }
-                return View(model);
+                return await ReturnVerificationViewAsync(model, pending.UserId, ct);
             }
 
-            // Invalidate other active sessions and refresh current session
             await _userManager.UpdateSecurityStampAsync(user);
             await _signInManager.RefreshSignInAsync(user);
+            await _passwordChangeVerificationService.CompleteAsync(user.Id, ct);
+
+            await _auditService.LogActionAsync(new CreateAuditLogDto
+            {
+                Action = "ChangePassword",
+                EntityType = "ApplicationUser",
+                EntityId = user.Id.ToString(),
+                NewValue = "Password changed",
+                Reason = "Verified password-change code",
+                AdminUserId = user.Id
+            }, ct);
+            _notificationService.Create(
+                user.Id,
+                NotificationType.SecurityAlert,
+                "Password changed",
+                "Your account password was changed successfully.",
+                "/Account/Profile");
+            await _unitOfWork.SaveChangesAsync(ct);
+
+            TempData.Remove(PendingPasswordChangeKey);
+            TempData.Remove(DemoVerificationCodeKey);
 
             TempData["Success"] = "Your password has been changed successfully.";
             return RedirectToAction("Profile");
         }
+
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResendPasswordChangeCode(CancellationToken ct)
+        {
+            var pending = GetPendingPasswordChange();
+            if (pending == null || pending.UserId != CurrentUserId)
+            {
+                TempData.Remove(PendingPasswordChangeKey);
+                return RedirectToAction(nameof(ChangePassword));
+            }
+
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return NotFound();
+            }
+
+            var result = await _passwordChangeVerificationService.SendCodeAsync(
+                user.Id,
+                user.Email ?? string.Empty,
+                ct);
+            if (result.Status == PasswordChangeVerificationStatus.RateLimited)
+            {
+                TempData["Error"] = $"Please wait {result.ResendWaitSeconds} seconds before requesting another code.";
+            }
+            else
+            {
+                var passwordResetToken = await _userManager.GeneratePasswordResetTokenAsync(user);
+                TempData[PendingPasswordChangeKey] = JsonSerializer.Serialize(
+                    pending with { PasswordResetToken = passwordResetToken });
+                StoreDemoCode(result.Code);
+                TempData["Success"] = "A new verification code has been sent.";
+            }
+
+            return RedirectToAction(nameof(VerifyPasswordChange));
+        }
+
+        private VerifyPasswordChangeViewModel CreateVerificationViewModel(string? demoCode, int resendWaitSeconds)
+        {
+            var demoMode = _configuration.GetValue<bool>("Email:DemoMode");
+            return new VerifyPasswordChangeViewModel
+            {
+                DemoMode = demoMode,
+                DemoCode = demoMode ? demoCode : null,
+                ResendWaitSeconds = resendWaitSeconds
+            };
+        }
+
+        private async Task<IActionResult> ReturnVerificationViewAsync(
+            VerifyPasswordChangeViewModel submittedModel,
+            Guid userId,
+            CancellationToken ct)
+        {
+            var resendWait = await _passwordChangeVerificationService.GetResendWaitSecondsAsync(userId, ct);
+            if (resendWait == null)
+            {
+                TempData.Remove(PendingPasswordChangeKey);
+                return RedirectToAction(nameof(ChangePassword));
+            }
+
+            var model = CreateVerificationViewModel(
+                TempData.Peek(DemoVerificationCodeKey) as string,
+                resendWait.Value);
+            model.Code = submittedModel.Code;
+            return View(nameof(VerifyPasswordChange), model);
+        }
+
+        private void StoreDemoCode(string? code)
+        {
+            if (_configuration.GetValue<bool>("Email:DemoMode"))
+            {
+                TempData[DemoVerificationCodeKey] = code;
+            }
+            else
+            {
+                TempData.Remove(DemoVerificationCodeKey);
+            }
+        }
+
+        private PendingPasswordChange? GetPendingPasswordChange()
+        {
+            var serialized = TempData.Peek(PendingPasswordChangeKey) as string;
+            return string.IsNullOrEmpty(serialized)
+                ? null
+                : JsonSerializer.Deserialize<PendingPasswordChange>(serialized);
+        }
+
+        private sealed record PendingPasswordChange(Guid UserId, string NewPassword, string PasswordResetToken);
 
         [HttpGet]
         public IActionResult ForgotPassword()

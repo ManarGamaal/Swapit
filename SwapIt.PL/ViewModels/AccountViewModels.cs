@@ -95,6 +95,18 @@ namespace SwapIt.PL.ViewModels
         public string ConfirmNewPassword { get; set; } = string.Empty;
     }
 
+    public class VerifyPasswordChangeViewModel
+    {
+        [Required(ErrorMessage = "Verification code is required.")]
+        [RegularExpression(@"^\d{6}$", ErrorMessage = "Enter the 6-digit verification code.")]
+        [Display(Name = "Verification Code")]
+        public string Code { get; set; } = string.Empty;
+
+        public bool DemoMode { get; set; }
+        public string? DemoCode { get; set; }
+        public int ResendWaitSeconds { get; set; }
+    }
+
     public class ForgotPasswordViewModel
     {
         [Required(ErrorMessage = "Email is required.")]
