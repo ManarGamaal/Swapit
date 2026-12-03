@@ -15,6 +15,8 @@ namespace SwapIt.DAL.Models
         public Guid Id { get; set; }
         /// <summary>Human-readable unique tracking identifier formatted as ORD-YYYYMMDD-XXXX (BR-08).</summary>
         public string OrderNumber { get; set; } = string.Empty;
+        /// <summary>Six-digit code the buyer provides to verify handover.</summary>
+        public string VerificationCode { get; set; } = string.Empty;
         /// <summary>Current state within the OrderStateMachine (BR-11).</summary>
         public OrderStatus Status { get; set; } = OrderStatus.Pending;
         /// <summary>Transaction mode: Sale (direct purchase) or Swap (barter trade) (BR-01, BR-09, BR-10).</summary>

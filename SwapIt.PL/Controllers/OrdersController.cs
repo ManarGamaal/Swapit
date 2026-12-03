@@ -189,6 +189,7 @@ namespace SwapIt.PL.Controllers
             {
                 OrderId = order.OrderId,
                 OrderNumber = order.OrderNumber,
+                VerificationCode = order.VerificationCode,
                 Status = order.Status,
                 PaymentStatus = order.PaymentStatus,
                 PaymentMethod = order.PaymentMethod,

@@ -8,6 +8,12 @@ namespace SwapIt.BLL.Services.Interfaces
 {
     public interface IOrderLifecycleService
     {
+        Task<Result> VerifyHandoverCodeAsync(
+            Guid orderId,
+            Guid sellerId,
+            string verificationCode,
+            CancellationToken ct = default);
+
         Task<Result> TransitionStatusAsync(
             Guid orderId,
             OrderStatus targetStatus,

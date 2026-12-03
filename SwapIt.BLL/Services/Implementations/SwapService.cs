@@ -311,6 +311,7 @@ namespace SwapIt.BLL.Services.Implementations
             {
                 Id = orderId,
                 OrderNumber = orderNumber,
+                VerificationCode = OrderVerificationRules.GenerateCode(),
                 Type = OrderType.Swap,
                 Status = OrderStatus.AwaitingConfirmation,
                 PaymentMethod = PaymentMethod.CashOnDelivery,

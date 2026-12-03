@@ -83,8 +83,9 @@ namespace SwapIt.BLL.Rules
                 }
                 else if (target == OrderStatus.Shipped || target == OrderStatus.Delivered)
                 {
-                    // Only Admin can ship or mark delivered
-                    if (actorRole.Equals("Admin", StringComparison.OrdinalIgnoreCase))
+                    // Admin dispatches orders; only the verified seller handover path marks delivery.
+                    if (actorRole.Equals("Admin", StringComparison.OrdinalIgnoreCase) ||
+                        (target == OrderStatus.Delivered && actorRole.Equals("SellerHandover", StringComparison.OrdinalIgnoreCase)))
                     {
                         allowed.Add(target);
                     }
@@ -135,9 +136,10 @@ namespace SwapIt.BLL.Rules
                 }
             }
 
-            if (to == OrderStatus.Delivered && !isAdmin)
+            if (to == OrderStatus.Delivered && !isAdmin &&
+                !actorRole.Equals("SellerHandover", StringComparison.OrdinalIgnoreCase))
             {
-                return Result.Fail(ErrorCode.Unauthorized, "Only an administrator can update order status to delivered.");
+                return Result.Fail(ErrorCode.Unauthorized, "Only an administrator or a seller with verified handover can mark an order as delivered.");
             }
 
             if (to == OrderStatus.Completed && from != OrderStatus.Delivered)

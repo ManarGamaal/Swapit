@@ -66,6 +66,29 @@ namespace SwapIt.Tests.Rules
         }
 
         [Fact]
+        public void Delivered_BySellerRequiresVerifiedHandover()
+        {
+            var sellerResult = _stateMachine.ValidateTransition(
+                OrderType.Sale,
+                OrderStatus.Shipped,
+                OrderStatus.Delivered,
+                "Seller",
+                false,
+                true);
+            var verifiedSellerResult = _stateMachine.ValidateTransition(
+                OrderType.Sale,
+                OrderStatus.Shipped,
+                OrderStatus.Delivered,
+                "SellerHandover",
+                false,
+                true);
+
+            Assert.False(sellerResult.IsSuccess);
+            Assert.Equal(ErrorCode.Unauthorized, sellerResult.ErrorCode);
+            Assert.True(verifiedSellerResult.IsSuccess);
+        }
+
+        [Fact]
         public void Admin_CancelAfterShipped_RequiresReason()
         {
             // Without reason -> ValidationError

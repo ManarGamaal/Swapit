@@ -35,6 +35,36 @@ namespace SwapIt.BLL.Services.Implementations
             _timeProvider = timeProvider;
         }
 
+        public async Task<Result> VerifyHandoverCodeAsync(
+            Guid orderId,
+            Guid sellerId,
+            string verificationCode,
+            CancellationToken ct = default)
+        {
+            var order = await _uow.Orders.Query()
+                .Include(o => o.OrderParties)
+                .FirstOrDefaultAsync(o => o.Id == orderId, ct);
+
+            if (order == null)
+            {
+                return Result.Fail(ErrorCode.NotFound, "Order not found.");
+            }
+
+            var verification = OrderVerificationRules.ValidateHandoverCode(order, sellerId, verificationCode);
+            if (!verification.IsSuccess)
+            {
+                return verification;
+            }
+
+            return await TransitionStatusAsync(
+                orderId,
+                OrderStatus.Delivered,
+                sellerId,
+                "SellerHandover",
+                note: "Handover verified using the buyer's verification code.",
+                ct: ct);
+        }
+
         public async Task<Result> TransitionStatusAsync(
             Guid orderId,
             OrderStatus targetStatus,
@@ -468,17 +498,15 @@ namespace SwapIt.BLL.Services.Implementations
             var otherParties = order.OrderParties.Where(p => p.UserId != actorUserId).ToList();
             if (!otherParties.Any()) return;
 
-            NotificationType? nType = targetStatus switch
+            var nType = targetStatus switch
             {
                 OrderStatus.Confirmed => NotificationType.OrderConfirmed,
                 OrderStatus.Shipped => NotificationType.OrderShipped,
                 OrderStatus.Delivered => NotificationType.OrderDelivered,
                 OrderStatus.Completed => NotificationType.OrderCompleted,
                 OrderStatus.Cancelled => NotificationType.OrderCancelled,
-                _ => null
+                _ => NotificationType.OrderStatusChanged
             };
-
-            if (!nType.HasValue) return;
 
             var title = $"Order #{order.OrderNumber} {targetStatus}";
             var message = $"Your order #{order.OrderNumber} status has changed to {targetStatus}.";
@@ -487,11 +515,11 @@ namespace SwapIt.BLL.Services.Implementations
             foreach (var party in otherParties)
             {
                 var roleLinkType = party.Role == PartyRole.Seller ? "Sale" : linkType;
-                var url = NotificationLinks.ResolveUrl(nType.Value, roleLinkType, order.Id);
+                var url = NotificationLinks.ResolveUrl(nType, roleLinkType, order.Id);
 
                 _notificationService.Create(
                     party.UserId,
-                    nType.Value,
+                    nType,
                     title,
                     message,
                     url,

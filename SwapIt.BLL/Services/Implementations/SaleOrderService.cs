@@ -145,6 +145,7 @@ namespace SwapIt.BLL.Services.Implementations
             {
                 Id = orderId,
                 OrderNumber = orderNumber,
+                VerificationCode = OrderVerificationRules.GenerateCode(),
                 Status = OrderStatus.Pending,
                 Type = OrderType.Sale,
                 PaymentMethod = dto.PaymentMethod,
@@ -335,6 +336,7 @@ namespace SwapIt.BLL.Services.Implementations
             {
                 OrderId = order.Id,
                 OrderNumber = order.OrderNumber,
+                VerificationCode = order.VerificationCode,
                 Status = order.Status,
                 PaymentStatus = order.PaymentStatus,
                 PaymentMethod = order.PaymentMethod,

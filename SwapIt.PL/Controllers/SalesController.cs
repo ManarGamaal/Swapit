@@ -118,6 +118,27 @@ namespace SwapIt.PL.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        public async Task<IActionResult> VerifyHandover(Guid id, string verificationCode, CancellationToken ct = default)
+        {
+            if (id == Guid.Empty)
+            {
+                return NotFound();
+            }
+
+            var result = await _orderLifecycleService.VerifyHandoverCodeAsync(
+                id,
+                CurrentUserId,
+                verificationCode,
+                ct);
+
+            return HandleResult(
+                result,
+                "Handover verified and order marked as delivered.",
+                () => RedirectToAction(nameof(Details), new { id }));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Reject(Guid id, string? reason, CancellationToken ct = default)
         {
             if (id == Guid.Empty)

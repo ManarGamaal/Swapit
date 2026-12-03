@@ -42,6 +42,7 @@ namespace SwapIt.DAL.Repositories.Implementations
                 .Include(o => o.OrderParties)
                     .ThenInclude(p => p.User)
                 .Include(o => o.OrderStatusHistories.OrderBy(h => h.ChangedAt))
+                    .ThenInclude(h => h.ChangedByUser)
                 .Include(o => o.Reviews)
                 .FirstOrDefaultAsync(ct);
         }
@@ -57,6 +58,7 @@ namespace SwapIt.DAL.Repositories.Implementations
                 .Include(o => o.OrderParties)
                     .ThenInclude(p => p.User)
                 .Include(o => o.OrderStatusHistories.OrderBy(h => h.ChangedAt))
+                    .ThenInclude(h => h.ChangedByUser)
                 .FirstOrDefaultAsync(ct);
         }
 

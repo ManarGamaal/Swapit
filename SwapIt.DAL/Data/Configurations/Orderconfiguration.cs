@@ -16,6 +16,7 @@ namespace SwapIt.DAL.Data.Configurations
             builder.HasKey(o => o.Id);
 
             builder.Property(o => o.OrderNumber).IsRequired().HasMaxLength(30);
+            builder.Property(o => o.VerificationCode).IsRequired().HasMaxLength(6);
             // Unique index guarantees order tracking numbers never collide
             builder.HasIndex(o => o.OrderNumber).IsUnique();
 

@@ -258,7 +258,8 @@ namespace SwapIt.PL.Extensions
                 FromStatus = dto.FromStatus,
                 ToStatus = dto.ToStatus,
                 Note = dto.Note,
-                ChangedAt = dto.ChangedAt
+                ChangedAt = dto.ChangedAt,
+                ChangedByUser = new ApplicationUser { FullName = dto.ChangedByName }
             };
         }
 

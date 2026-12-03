@@ -151,8 +151,19 @@
                     }
                     else if (Model.Status == SwapIt.DAL.Models.Enums.OrderStatus.Shipped)
                     {
+                        <form asp-controller="Sales" asp-action="VerifyHandover" asp-route-id="@Model.OrderId" method="post">
+                            @Html.AntiForgeryToken()
+                            <label for="verificationCode" class="form-label small fw-semibold">Buyer handover verification code</label>
+                            <input id="verificationCode" name="verificationCode" type="text" inputmode="numeric"
+                                   pattern="[0-9]{6}" maxlength="6" required
+                                   class="form-control font-monospace text-center mb-2"
+                                   placeholder="Enter 6-digit code" />
+                            <button type="submit" class="btn btn-success w-100 py-2 fw-semibold" data-loading-text="Verifying handover...">
+                                <i class="bi bi-shield-check me-1"></i> Verify Handover
+                            </button>
+                        </form>
                         <div class="alert alert-info small mb-0 text-center py-2">
-                            <i class="bi bi-truck me-1"></i> Package in transit to buyer.
+                            <i class="bi bi-truck me-1"></i> Verify the buyer's code after handing over the package.
                         </div>
                     }
                 </div>
