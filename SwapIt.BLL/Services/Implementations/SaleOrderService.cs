@@ -342,6 +342,8 @@ namespace SwapIt.BLL.Services.Implementations
                 PaymentMethod = order.PaymentMethod,
                 CreatedAt = order.CreatedAt,
                 CompletedAt = order.CompletedAt,
+                SellerPaymentConfirmedAt = order.SellerPaymentConfirmedAt,
+                BuyerReceiptConfirmedAt = order.BuyerReceiptConfirmedAt,
                 CancelReason = order.CancelReason,
                 ProblemNote = order.ProblemNote,
 
@@ -412,6 +414,8 @@ namespace SwapIt.BLL.Services.Implementations
                 Status = order.Status,
                 PaymentStatus = order.PaymentStatus,
                 CreatedAt = order.CreatedAt,
+                SellerPaymentConfirmedAt = order.SellerPaymentConfirmedAt,
+                BuyerReceiptConfirmedAt = order.BuyerReceiptConfirmedAt,
 
                 ListingId = item?.ListingId ?? Guid.Empty,
                 TitleSnapshot = item?.TitleSnapshot ?? string.Empty,
@@ -527,6 +531,16 @@ namespace SwapIt.BLL.Services.Implementations
                 ct: ct);
         }
 
+        public Task<Result> SellerConfirmPaymentReceivedAsync(Guid orderId, Guid sellerId, CancellationToken ct = default)
+        {
+            return _orderLifecycleService.ConfirmSellerPaymentReceivedAsync(orderId, sellerId, ct);
+        }
+
+        public Task<Result> SellerMarkShippedAsync(Guid orderId, Guid sellerId, CancellationToken ct = default)
+        {
+            return _orderLifecycleService.MarkSaleShippedAsync(orderId, sellerId, ct);
+        }
+
         public async Task<Result> SellerRejectOrderAsync(Guid orderId, Guid sellerId, string? reason, CancellationToken ct = default)
         {
             return await _orderLifecycleService.TransitionStatusAsync(
@@ -540,23 +554,30 @@ namespace SwapIt.BLL.Services.Implementations
 
         public async Task<Result> BuyerCancelOrderAsync(Guid orderId, Guid buyerId, string? reason, CancellationToken ct = default)
         {
+            if (string.IsNullOrWhiteSpace(reason))
+            {
+                return Result.Fail(ErrorCode.ValidationError, "Please provide a reason for cancelling the order.");
+            }
+
             return await _orderLifecycleService.TransitionStatusAsync(
                 orderId,
                 OrderStatus.Cancelled,
                 buyerId,
                 "Buyer",
-                cancelReason: string.IsNullOrWhiteSpace(reason) ? "Cancelled by buyer." : reason.Trim(),
+                cancelReason: reason.Trim(),
                 ct: ct);
         }
 
-        public async Task<Result> BuyerConfirmReceiptAsync(Guid orderId, Guid buyerId, CancellationToken ct = default)
+        public Task<Result> BuyerConfirmReceiptAsync(
+            Guid orderId,
+            Guid buyerId,
+            string? verificationCode = null,
+            CancellationToken ct = default)
         {
-            return await _orderLifecycleService.TransitionStatusAsync(
+            return _orderLifecycleService.ConfirmBuyerReceiptAsync(
                 orderId,
-                OrderStatus.Completed,
                 buyerId,
-                "Buyer",
-                note: "Buyer confirmed item receipt.",
+                verificationCode,
                 ct: ct);
         }
 

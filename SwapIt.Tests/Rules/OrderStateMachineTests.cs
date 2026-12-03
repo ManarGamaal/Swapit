@@ -16,17 +16,13 @@ namespace SwapIt.Tests.Rules
             var r1 = _stateMachine.ValidateTransition(OrderType.Sale, OrderStatus.Pending, OrderStatus.Confirmed, "Seller", false, false);
             Assert.True(r1.IsSuccess);
 
-            // Confirmed -> Shipped (requires Admin and courier info)
-            var r2 = _stateMachine.ValidateTransition(OrderType.Sale, OrderStatus.Confirmed, OrderStatus.Shipped, "Admin", false, true);
+            // Confirmed -> Shipped (seller marks the item shipped / handed over)
+            var r2 = _stateMachine.ValidateTransition(OrderType.Sale, OrderStatus.Confirmed, OrderStatus.Shipped, "Seller", false, false);
             Assert.True(r2.IsSuccess);
 
-            // Shipped -> Delivered
-            var r3 = _stateMachine.ValidateTransition(OrderType.Sale, OrderStatus.Shipped, OrderStatus.Delivered, "Admin", false, true);
+            // Shipped -> Completed once the two confirmations have been recorded by the lifecycle service
+            var r3 = _stateMachine.ValidateTransition(OrderType.Sale, OrderStatus.Shipped, OrderStatus.Completed, "Buyer", false, false);
             Assert.True(r3.IsSuccess);
-
-            // Delivered -> Completed (Buyer confirms receipt)
-            var r4 = _stateMachine.ValidateTransition(OrderType.Sale, OrderStatus.Delivered, OrderStatus.Completed, "Buyer", false, false);
-            Assert.True(r4.IsSuccess);
         }
 
         [Fact]
@@ -58,47 +54,25 @@ namespace SwapIt.Tests.Rules
         }
 
         [Fact]
-        public void Shipped_ByNonAdmin_Fails()
+        public void Sale_Shipped_ByBuyer_Fails()
         {
-            var result = _stateMachine.ValidateTransition(OrderType.Sale, OrderStatus.Confirmed, OrderStatus.Shipped, "Seller", false, true);
+            var result = _stateMachine.ValidateTransition(OrderType.Sale, OrderStatus.Confirmed, OrderStatus.Shipped, "Buyer", false, false);
             Assert.False(result.IsSuccess);
             Assert.Equal(ErrorCode.Unauthorized, result.ErrorCode);
         }
 
         [Fact]
-        public void Delivered_BySellerRequiresVerifiedHandover()
+        public void Sale_CannotTransitionToDeliveredAfterHandover()
         {
-            var sellerResult = _stateMachine.ValidateTransition(
-                OrderType.Sale,
-                OrderStatus.Shipped,
-                OrderStatus.Delivered,
-                "Seller",
-                false,
-                true);
-            var verifiedSellerResult = _stateMachine.ValidateTransition(
-                OrderType.Sale,
-                OrderStatus.Shipped,
-                OrderStatus.Delivered,
-                "SellerHandover",
-                false,
-                true);
-
-            Assert.False(sellerResult.IsSuccess);
-            Assert.Equal(ErrorCode.Unauthorized, sellerResult.ErrorCode);
-            Assert.True(verifiedSellerResult.IsSuccess);
+            Assert.False(_stateMachine.CanTransition(OrderType.Sale, OrderStatus.Shipped, OrderStatus.Delivered));
         }
 
         [Fact]
-        public void Admin_CancelAfterShipped_RequiresReason()
+        public void Admin_CannotCancelAfterShipped()
         {
-            // Without reason -> ValidationError
-            var fail = _stateMachine.ValidateTransition(OrderType.Sale, OrderStatus.Shipped, OrderStatus.Cancelled, "Admin", false, true);
-            Assert.False(fail.IsSuccess);
-            Assert.Equal(ErrorCode.ValidationError, fail.ErrorCode);
-
-            // With reason -> Success
-            var pass = _stateMachine.ValidateTransition(OrderType.Sale, OrderStatus.Shipped, OrderStatus.Cancelled, "Admin", true, true);
-            Assert.True(pass.IsSuccess);
+            var result = _stateMachine.ValidateTransition(OrderType.Sale, OrderStatus.Shipped, OrderStatus.Cancelled, "Admin", true, true);
+            Assert.False(result.IsSuccess);
+            Assert.Equal(ErrorCode.InvalidOperation, result.ErrorCode);
         }
 
         [Fact]

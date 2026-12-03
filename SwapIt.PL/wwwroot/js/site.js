@@ -163,10 +163,19 @@ document.addEventListener('DOMContentLoaded', function () {
             const modalBody = confirmModalEl.querySelector('.modal-body-message');
             const modalForm = confirmModalEl.querySelector('#confirmModalForm');
             const confirmBtn = confirmModalEl.querySelector('#confirmModalSubmitBtn');
+            const reasonGroup = confirmModalEl.querySelector('#confirmModalReasonGroup');
+            const reasonInput = confirmModalEl.querySelector('#confirmModalReason');
+            const requiresReason = button.getAttribute('data-confirm-reason') === 'true';
 
             if (modalTitle) modalTitle.textContent = title;
             if (modalBody) modalBody.textContent = message;
             if (modalForm && action) modalForm.setAttribute('action', action);
+            if (reasonGroup) reasonGroup.classList.toggle('d-none', !requiresReason);
+            if (reasonInput) {
+                reasonInput.value = '';
+                reasonInput.disabled = !requiresReason;
+                reasonInput.required = requiresReason;
+            }
             if (confirmBtn) {
                 confirmBtn.textContent = btnText;
                 confirmBtn.className = 'btn ' + btnClass;

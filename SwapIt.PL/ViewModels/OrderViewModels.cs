@@ -90,6 +90,8 @@ namespace SwapIt.PL.ViewModels
         public PaymentMethod PaymentMethod { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime? CompletedAt { get; set; }
+        public DateTime? SellerPaymentConfirmedAt { get; set; }
+        public DateTime? BuyerReceiptConfirmedAt { get; set; }
         public string? CancelReason { get; set; }
 
         public Guid ListingId { get; set; }
@@ -113,8 +115,10 @@ namespace SwapIt.PL.ViewModels
 
         public IEnumerable<OrderStatusHistory> StatusHistories { get; set; } = new List<OrderStatusHistory>();
 
-        public bool CanCancel => Status == OrderStatus.Pending || Status == OrderStatus.AwaitingConfirmation || Status == OrderStatus.Confirmed;
-        public bool CanConfirmReceipt => Status == OrderStatus.Delivered;
+        public bool CanCancel => Status == OrderStatus.Pending || Status == OrderStatus.Confirmed;
+        public bool CanConfirmReceipt =>
+            (Status == OrderStatus.Shipped || Status == OrderStatus.Delivered) &&
+            !BuyerReceiptConfirmedAt.HasValue;
         public bool CanReview => Status == OrderStatus.Completed;
         public bool HasReviewed { get; set; }
         public bool CanReport => Status != OrderStatus.Cancelled;
@@ -151,6 +155,8 @@ namespace SwapIt.PL.ViewModels
         public OrderStatus Status { get; set; }
         public PaymentStatus PaymentStatus { get; set; }
         public DateTime CreatedAt { get; set; }
+        public DateTime? SellerPaymentConfirmedAt { get; set; }
+        public DateTime? BuyerReceiptConfirmedAt { get; set; }
 
         public Guid ListingId { get; set; }
         public string TitleSnapshot { get; set; } = string.Empty;
@@ -173,5 +179,14 @@ namespace SwapIt.PL.ViewModels
         public bool CanConfirm => Status == OrderStatus.Pending;
         public bool CanReject => Status == OrderStatus.Pending;
         public bool CanCancel => Status == OrderStatus.Confirmed;
+        public bool CanConfirmPayment =>
+            !SellerPaymentConfirmedAt.HasValue &&
+            (Status == OrderStatus.Confirmed ||
+             Status == OrderStatus.Shipped ||
+             Status == OrderStatus.Delivered);
+        public bool CanMarkShipped => Status == OrderStatus.Confirmed && !ShippedAt.HasValue;
+        public bool CanVerifyHandover =>
+            (Status == OrderStatus.Shipped || Status == OrderStatus.Delivered) &&
+            !BuyerReceiptConfirmedAt.HasValue;
     }
 }

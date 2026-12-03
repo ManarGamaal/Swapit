@@ -30,12 +30,42 @@
             <!-- Item Card -->
             <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
                 <h5 class="fw-bold mb-3">Purchased Item</h5>
-                <div class="alert alert-info d-flex align-items-center gap-3 mb-3">
-                    <i class="bi bi-shield-check fs-4"></i>
-                    <div>
-                        <div class="small">Handover verification code</div>
-                        <div class="font-monospace fw-bold fs-4">@Model.VerificationCode</div>
-                        <div class="small">Share this code with the seller when you receive your order.</div>
+                @if (Model.Status == SwapIt.DAL.Models.Enums.OrderStatus.Shipped ||
+                     Model.Status == SwapIt.DAL.Models.Enums.OrderStatus.Delivered)
+                {
+                    <div class="alert alert-info d-flex align-items-center gap-3 mb-3">
+                        <i class="bi bi-shield-check fs-4"></i>
+                        <div>
+                            <div class="small">Handover verification code</div>
+                            <div class="font-monospace fw-bold fs-4">@Model.VerificationCode</div>
+                            <div class="small">Enter this code to confirm receipt, or use the receipt button below.</div>
+                        </div>
+                    </div>
+                }
+
+                <div class="alert alert-light border mb-3">
+                    <h6 class="fw-bold mb-2">Order confirmations</h6>
+                    <div class="small mb-1">
+                        Seller payment:
+                        @if (Model.SellerPaymentConfirmedAt.HasValue)
+                        {
+                            <span class="text-success fw-semibold">Confirmed</span>
+                        }
+                        else
+                        {
+                            <span class="text-muted fw-semibold">Waiting for the seller</span>
+                        }
+                    </div>
+                    <div class="small">
+                        Buyer receipt:
+                        @if (Model.BuyerReceiptConfirmedAt.HasValue)
+                        {
+                            <span class="text-success fw-semibold">Confirmed</span>
+                        }
+                        else
+                        {
+                            <span class="text-muted fw-semibold">Waiting for the buyer</span>
+                        }
                     </div>
                 </div>
                 <div class="d-flex flex-column flex-sm-row gap-3 align-items-sm-center pb-3 border-bottom">
@@ -125,17 +155,22 @@
                 <h5 class="fw-bold mb-3">Order Actions</h5>
 
                 <div class="d-grid gap-2">
-                    @* Confirm Receipt (Only when Delivered) *@
+                    @* Confirm receipt only after the seller ships or hands over the item *@
                     @if (Model.CanConfirmReceipt)
                     {
                         <form asp-controller="Orders" asp-action="ConfirmReceipt" asp-route-id="@Model.OrderId" method="post">
                             @Html.AntiForgeryToken()
+                            <label for="verificationCode" class="form-label small fw-semibold">Verification code (optional)</label>
+                            <input id="verificationCode" name="verificationCode" type="text" inputmode="numeric"
+                                   pattern="[0-9]{6}" maxlength="6"
+                                   class="form-control font-monospace text-center mb-2"
+                                   placeholder="Enter 6-digit code" />
                             <button type="submit" class="btn btn-accent w-100 py-2 fw-semibold" data-loading-text="Confirming receipt...">
-                                <i class="bi bi-check2-circle me-1"></i> Confirm Receipt & Release Funds
+                                <i class="bi bi-check2-circle me-1"></i> I received my order
                             </button>
                         </form>
                         <div class="small text-muted text-center mt-1">
-                            Please only tap this after opening and approving your item.
+                            Enter the code or confirm receipt after you have received the item.
                         </div>
                     }
 
@@ -163,10 +198,11 @@
                                 data-bs-toggle="modal"
                                 data-bs-target="#confirmModal"
                                 data-confirm-title="Cancel Purchase"
-                                data-confirm-message="Are you sure you want to cancel order #@Model.OrderNumber? Any simulated payment held will be refunded."
+                                data-confirm-message="Are you sure you want to cancel order #@Model.OrderNumber? Any simulated payment held will be refunded. Provide a reason to continue."
                                 data-confirm-action="@Url.Action("Cancel", "Orders", new { id = Model.OrderId })"
                                 data-confirm-btn-text="Cancel Order"
-                                data-confirm-btn-class="btn-danger">
+                                data-confirm-btn-class="btn-danger"
+                                data-confirm-reason="true">
                             <i class="bi bi-x-circle me-1"></i> Cancel Order
                         </button>
                     }

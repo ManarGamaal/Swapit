@@ -118,6 +118,38 @@ namespace SwapIt.PL.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ConfirmPayment(Guid id, CancellationToken ct = default)
+        {
+            if (id == Guid.Empty)
+            {
+                return NotFound();
+            }
+
+            var result = await _saleOrderService.SellerConfirmPaymentReceivedAsync(id, CurrentUserId, ct);
+            return HandleResult(
+                result,
+                "Payment received confirmation recorded.",
+                () => RedirectToAction(nameof(Details), new { id }));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> MarkShipped(Guid id, CancellationToken ct = default)
+        {
+            if (id == Guid.Empty)
+            {
+                return NotFound();
+            }
+
+            var result = await _saleOrderService.SellerMarkShippedAsync(id, CurrentUserId, ct);
+            return HandleResult(
+                result,
+                "Order marked as shipped / handed over.",
+                () => RedirectToAction(nameof(Details), new { id }));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> VerifyHandover(Guid id, string verificationCode, CancellationToken ct = default)
         {
             if (id == Guid.Empty)

@@ -74,6 +74,8 @@ namespace SwapIt.BLL.DTOs.Order
         public PaymentMethod PaymentMethod { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime? CompletedAt { get; set; }
+        public DateTime? SellerPaymentConfirmedAt { get; set; }
+        public DateTime? BuyerReceiptConfirmedAt { get; set; }
         public string? CancelReason { get; set; }
         public string? ProblemNote { get; set; }
 
@@ -125,6 +127,8 @@ namespace SwapIt.BLL.DTOs.Order
         public OrderStatus Status { get; set; }
         public PaymentStatus PaymentStatus { get; set; }
         public DateTime CreatedAt { get; set; }
+        public DateTime? SellerPaymentConfirmedAt { get; set; }
+        public DateTime? BuyerReceiptConfirmedAt { get; set; }
 
         public Guid ListingId { get; set; }
         public string TitleSnapshot { get; set; } = string.Empty;

@@ -61,6 +61,10 @@ namespace SwapIt.DAL.Models
         public DateTime? ShippedAt { get; set; }
         /// <summary>UTC timestamp when package was marked Delivered.</summary>
         public DateTime? DeliveredAt { get; set; }
+        /// <summary>UTC timestamp when the seller confirmed receiving payment.</summary>
+        public DateTime? SellerPaymentConfirmedAt { get; set; }
+        /// <summary>UTC timestamp when the buyer confirmed receipt.</summary>
+        public DateTime? BuyerReceiptConfirmedAt { get; set; }
 
         // Cancellation & Notes (BR-13)
         /// <summary>Mandatory explanation recorded when an order is cancelled (BR-13).</summary>

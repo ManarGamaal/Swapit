@@ -277,6 +277,8 @@ namespace SwapIt.PL.Extensions
                 Status = dto.Status,
                 PaymentStatus = dto.PaymentStatus,
                 CreatedAt = dto.CreatedAt,
+                SellerPaymentConfirmedAt = dto.SellerPaymentConfirmedAt,
+                BuyerReceiptConfirmedAt = dto.BuyerReceiptConfirmedAt,
                 ListingId = dto.ListingId,
                 TitleSnapshot = dto.TitleSnapshot,
                 CoverImagePath = dto.CoverImagePath,

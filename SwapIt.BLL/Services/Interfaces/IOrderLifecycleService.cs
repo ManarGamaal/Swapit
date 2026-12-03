@@ -14,6 +14,14 @@ namespace SwapIt.BLL.Services.Interfaces
             string verificationCode,
             CancellationToken ct = default);
 
+        Task<Result> ConfirmSellerPaymentReceivedAsync(Guid orderId, Guid sellerId, CancellationToken ct = default);
+        Task<Result> MarkSaleShippedAsync(Guid orderId, Guid sellerId, CancellationToken ct = default);
+        Task<Result> ConfirmBuyerReceiptAsync(
+            Guid orderId,
+            Guid buyerId,
+            string? verificationCode = null,
+            CancellationToken ct = default);
+
         Task<Result> TransitionStatusAsync(
             Guid orderId,
             OrderStatus targetStatus,

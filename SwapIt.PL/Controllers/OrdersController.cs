@@ -195,6 +195,8 @@ namespace SwapIt.PL.Controllers
                 PaymentMethod = order.PaymentMethod,
                 CreatedAt = order.CreatedAt,
                 CompletedAt = order.CompletedAt,
+                SellerPaymentConfirmedAt = order.SellerPaymentConfirmedAt,
+                BuyerReceiptConfirmedAt = order.BuyerReceiptConfirmedAt,
                 CancelReason = order.CancelReason,
                 ListingId = order.ListingId,
                 TitleSnapshot = order.TitleSnapshot,
@@ -228,9 +230,12 @@ namespace SwapIt.PL.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ConfirmReceipt(Guid id, CancellationToken ct)
+        public async Task<IActionResult> ConfirmReceipt(
+            Guid id,
+            [FromForm] string? verificationCode = null,
+            CancellationToken ct = default)
         {
-            var res = await _saleOrderService.BuyerConfirmReceiptAsync(id, CurrentUserId, ct);
+            var res = await _saleOrderService.BuyerConfirmReceiptAsync(id, CurrentUserId, verificationCode, ct);
             return HandleResult(res, "Item receipt confirmed. Thank you!", "Details", new { id });
         }
 

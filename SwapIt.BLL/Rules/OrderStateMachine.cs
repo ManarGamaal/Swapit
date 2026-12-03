@@ -13,8 +13,8 @@ namespace SwapIt.BLL.Rules
             // Sale Order Transitions
             { (OrderType.Sale, OrderStatus.Pending), new List<OrderStatus> { OrderStatus.Confirmed, OrderStatus.Cancelled } },
             { (OrderType.Sale, OrderStatus.Confirmed), new List<OrderStatus> { OrderStatus.Shipped, OrderStatus.Cancelled } },
-            { (OrderType.Sale, OrderStatus.Shipped), new List<OrderStatus> { OrderStatus.Delivered, OrderStatus.Cancelled } },
-            { (OrderType.Sale, OrderStatus.Delivered), new List<OrderStatus> { OrderStatus.Completed, OrderStatus.Cancelled } },
+            { (OrderType.Sale, OrderStatus.Shipped), new List<OrderStatus> { OrderStatus.Completed } },
+            { (OrderType.Sale, OrderStatus.Delivered), new List<OrderStatus> { OrderStatus.Completed } },
 
             // Swap Order Transitions
             { (OrderType.Swap, OrderStatus.AwaitingConfirmation), new List<OrderStatus> { OrderStatus.Confirmed, OrderStatus.Cancelled } },
@@ -74,17 +74,22 @@ namespace SwapIt.BLL.Rules
                 }
                 else if (target == OrderStatus.Completed)
                 {
-                    // Buyer confirms receipt in Delivered state
-                    // Swap parties confirm receipt in Delivered state
-                    if (from == OrderStatus.Delivered)
+                    // Sale completion requires both party confirmations.
+                    // Swap parties confirm receipt in Delivered state.
+                    if (from == OrderStatus.Delivered ||
+                        (type == OrderType.Sale && from == OrderStatus.Shipped))
                     {
                         allowed.Add(target);
                     }
                 }
                 else if (target == OrderStatus.Shipped || target == OrderStatus.Delivered)
                 {
-                    // Admin dispatches orders; only the verified seller handover path marks delivery.
+                    // Sellers mark sales shipped; only admins dispatch swaps.
                     if (actorRole.Equals("Admin", StringComparison.OrdinalIgnoreCase) ||
+                        (type == OrderType.Sale &&
+                         target == OrderStatus.Shipped &&
+                         from == OrderStatus.Confirmed &&
+                         actorRole.Equals("Seller", StringComparison.OrdinalIgnoreCase)) ||
                         (target == OrderStatus.Delivered && actorRole.Equals("SellerHandover", StringComparison.OrdinalIgnoreCase)))
                     {
                         allowed.Add(target);
@@ -112,12 +117,14 @@ namespace SwapIt.BLL.Rules
 
             if (to == OrderStatus.Shipped)
             {
-                if (!isAdmin)
+                var isSaleSeller = type == OrderType.Sale &&
+                                   actorRole.Equals("Seller", StringComparison.OrdinalIgnoreCase);
+                if (!isAdmin && !isSaleSeller)
                 {
-                    return Result.Fail(ErrorCode.Unauthorized, "Only an administrator can dispatch and mark an order as shipped.");
+                    return Result.Fail(ErrorCode.Unauthorized, "Only the seller or an administrator can mark an order as shipped.");
                 }
 
-                if (!hasCourierInfo)
+                if (isAdmin && !hasCourierInfo)
                 {
                     return Result.Fail(ErrorCode.ValidationError, "Courier name and tracking number are required before marking an order as shipped.");
                 }
@@ -134,6 +141,16 @@ namespace SwapIt.BLL.Rules
                 {
                     return Result.Fail(ErrorCode.InvalidOperation, "Orders cannot be cancelled once they have been shipped.");
                 }
+
+                if (type == OrderType.Sale && from != OrderStatus.Pending && from != OrderStatus.Confirmed)
+                {
+                    return Result.Fail(ErrorCode.InvalidOperation, "Sale orders can only be cancelled before they are shipped.");
+                }
+
+                if (type == OrderType.Sale && !isAdmin && !hasReason)
+                {
+                    return Result.Fail(ErrorCode.ValidationError, "A cancellation reason is required.");
+                }
             }
 
             if (to == OrderStatus.Delivered && !isAdmin &&
@@ -142,9 +159,12 @@ namespace SwapIt.BLL.Rules
                 return Result.Fail(ErrorCode.Unauthorized, "Only an administrator or a seller with verified handover can mark an order as delivered.");
             }
 
-            if (to == OrderStatus.Completed && from != OrderStatus.Delivered)
+            if (to == OrderStatus.Completed &&
+                (type == OrderType.Sale
+                    ? from != OrderStatus.Shipped && from != OrderStatus.Delivered
+                    : from != OrderStatus.Delivered))
             {
-                return Result.Fail(ErrorCode.InvalidOperation, "Order can only be completed after being delivered.");
+                return Result.Fail(ErrorCode.InvalidOperation, "Order can only be completed after the required confirmations.");
             }
 
             return Result.Ok();

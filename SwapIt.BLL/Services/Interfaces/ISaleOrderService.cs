@@ -16,9 +16,15 @@ namespace SwapIt.BLL.Services.Interfaces
         Task<Result<PagedResult<BuyerOrderSummaryDto>>> GetMyPurchasesPagedAsync(Guid buyerId, OrderStatus? status, int page, int pageSize, CancellationToken ct = default);
         Task<Result<(PagedResult<SellerOrderSummaryDto> PagedOrders, decimal TotalNetEarnings)>> GetMySalesPagedAsync(Guid sellerId, OrderStatus? status, int page, int pageSize, CancellationToken ct = default);
         Task<Result> SellerConfirmOrderAsync(Guid orderId, Guid sellerId, CancellationToken ct = default);
+        Task<Result> SellerConfirmPaymentReceivedAsync(Guid orderId, Guid sellerId, CancellationToken ct = default);
+        Task<Result> SellerMarkShippedAsync(Guid orderId, Guid sellerId, CancellationToken ct = default);
         Task<Result> SellerRejectOrderAsync(Guid orderId, Guid sellerId, string? reason, CancellationToken ct = default);
         Task<Result> BuyerCancelOrderAsync(Guid orderId, Guid buyerId, string? reason, CancellationToken ct = default);
-        Task<Result> BuyerConfirmReceiptAsync(Guid orderId, Guid buyerId, CancellationToken ct = default);
+        Task<Result> BuyerConfirmReceiptAsync(
+            Guid orderId,
+            Guid buyerId,
+            string? verificationCode = null,
+            CancellationToken ct = default);
         Task<Result> BuyerReportProblemAsync(Guid orderId, Guid buyerId, string note, CancellationToken ct = default);
     }
 }
