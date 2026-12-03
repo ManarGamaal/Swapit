@@ -1,3 +1,5 @@
+using Amazon.S3;
+using Amazon.S3.Model;
 using Microsoft.Extensions.Options;
 using SwapIt.BLL.Common;
 using SwapIt.BLL.Common.Options;
@@ -19,10 +21,12 @@ namespace SwapIt.BLL.Services.Implementations
         private static readonly string[] AllowedContentTypes = { "image/jpeg", "image/png", "image/webp" };
 
         private readonly UploadOptions _options;
+        private readonly IAmazonS3? _s3Client;
 
-        public FileStorageService(IOptions<UploadOptions> options)
+        public FileStorageService(IOptions<UploadOptions> options, IAmazonS3? s3Client = null)
         {
             _options = options.Value;
+            _s3Client = s3Client;
         }
 
         public async Task<Result<string>> SaveAsync(FileUploadDto file, string folder, CancellationToken ct = default)
@@ -49,6 +53,37 @@ namespace SwapIt.BLL.Services.Implementations
             var signatureResult = await ValidateMagicBytesAsync(file.Content, ext, ct);
             if (!signatureResult.IsSuccess)
                 return Result<string>.Fail(ErrorCode.ValidationError, signatureResult.Message);
+
+            if (string.Equals(_options.Provider, "S3", StringComparison.OrdinalIgnoreCase))
+            {
+                if (_s3Client == null || string.IsNullOrWhiteSpace(_options.Bucket))
+                {
+                    throw new InvalidOperationException("S3 storage was selected but its client or bucket is not configured.");
+                }
+
+                var key = $"uploads/{normalizedFolder}/{Guid.NewGuid():N}{ext}";
+                try
+                {
+                    if (file.Content.CanSeek)
+                    {
+                        file.Content.Position = 0;
+                    }
+
+                    await _s3Client.PutObjectAsync(new PutObjectRequest
+                    {
+                        BucketName = _options.Bucket,
+                        Key = key,
+                        InputStream = file.Content,
+                        ContentType = contentType
+                    }, ct);
+
+                    return Result<string>.Ok(BuildS3Url(key));
+                }
+                catch (Exception ex)
+                {
+                    return Result<string>.Fail(ErrorCode.StorageError, $"Failed to persist uploaded file: {ex.Message}");
+                }
+            }
 
             // Determine root storage directory
             var rootPath = !string.IsNullOrWhiteSpace(_options.RootPath)
@@ -89,10 +124,38 @@ namespace SwapIt.BLL.Services.Implementations
             }
         }
 
-        public Result Delete(string? relativeUrl)
+        public async Task<Result> DeleteAsync(string? relativeUrl, CancellationToken ct = default)
         {
             if (string.IsNullOrWhiteSpace(relativeUrl))
                 return Result.Ok();
+
+            if (string.Equals(_options.Provider, "S3", StringComparison.OrdinalIgnoreCase))
+            {
+                if (_s3Client == null || string.IsNullOrWhiteSpace(_options.Bucket))
+                {
+                    throw new InvalidOperationException("S3 storage was selected but its client or bucket is not configured.");
+                }
+
+                var key = GetS3Key(relativeUrl);
+                if (key == null)
+                {
+                    return Result.Fail(ErrorCode.SecurityViolation, "Invalid S3 object URL.");
+                }
+
+                try
+                {
+                    await _s3Client.DeleteObjectAsync(new DeleteObjectRequest
+                    {
+                        BucketName = _options.Bucket,
+                        Key = key
+                    }, ct);
+                    return Result.Ok();
+                }
+                catch (Exception ex)
+                {
+                    return Result.Fail(ErrorCode.StorageError, $"Could not delete file: {ex.Message}");
+                }
+            }
 
             var cleanUrl = relativeUrl.Trim().Replace('/', Path.DirectorySeparatorChar).TrimStart(Path.DirectorySeparatorChar);
 
@@ -132,6 +195,55 @@ namespace SwapIt.BLL.Services.Implementations
             {
                 return Result.Fail(ErrorCode.StorageError, $"Could not delete file: {ex.Message}");
             }
+        }
+
+        private string BuildS3Url(string key)
+        {
+            var escapedKey = string.Join("/", key.Split('/').Select(Uri.EscapeDataString));
+            if (!string.IsNullOrWhiteSpace(_options.PublicBaseUrl))
+            {
+                return $"{_options.PublicBaseUrl.TrimEnd('/')}/{escapedKey}";
+            }
+
+            if (!string.IsNullOrWhiteSpace(_options.ServiceUrl))
+            {
+                return $"{_options.ServiceUrl.TrimEnd('/')}/{Uri.EscapeDataString(_options.Bucket)}/{escapedKey}";
+            }
+
+            var region = string.IsNullOrWhiteSpace(_options.Region) ? "us-east-1" : _options.Region;
+            return $"https://{_options.Bucket}.s3.{region}.amazonaws.com/{escapedKey}";
+        }
+
+        private string? GetS3Key(string fileUrl)
+        {
+            var path = Uri.TryCreate(fileUrl, UriKind.Absolute, out var uri)
+                ? uri.AbsolutePath
+                : fileUrl;
+            path = Uri.UnescapeDataString(path).TrimStart('/');
+
+            var baseUrl = !string.IsNullOrWhiteSpace(_options.PublicBaseUrl)
+                ? _options.PublicBaseUrl
+                : _options.ServiceUrl;
+            if (!string.IsNullOrWhiteSpace(baseUrl) &&
+                Uri.TryCreate(baseUrl, UriKind.Absolute, out var storageUri))
+            {
+                var basePath = storageUri.AbsolutePath.Trim('/');
+                if (!string.IsNullOrEmpty(basePath) &&
+                    path.StartsWith(basePath + "/", StringComparison.OrdinalIgnoreCase))
+                {
+                    path = path[(basePath.Length + 1)..];
+                }
+            }
+
+            if (path.StartsWith(_options.Bucket + "/", StringComparison.OrdinalIgnoreCase))
+            {
+                path = path[(_options.Bucket.Length + 1)..];
+            }
+
+            return path.StartsWith("uploads/", StringComparison.Ordinal) &&
+                   !path.Split('/').Any(segment => segment is "." or "..")
+                ? path
+                : null;
         }
 
         private static async Task<Result> ValidateMagicBytesAsync(Stream stream, string extension, CancellationToken ct)

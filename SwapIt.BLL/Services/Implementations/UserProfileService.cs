@@ -83,7 +83,7 @@ namespace SwapIt.BLL.Services.Implementations
 
             if (!string.IsNullOrWhiteSpace(oldAvatarPath) && oldAvatarPath != user.AvatarPath)
             {
-                _fileStorageService.Delete(oldAvatarPath);
+                await _fileStorageService.DeleteAsync(oldAvatarPath, ct);
             }
 
             var defaultAddress = await _unitOfWork.Addresses.GetDefaultAddressAsync(userId, ct);

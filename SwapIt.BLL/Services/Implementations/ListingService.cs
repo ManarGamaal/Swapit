@@ -312,7 +312,7 @@ namespace SwapIt.BLL.Services.Implementations
             {
                 foreach (var fileUrl in savedFileUrls)
                 {
-                    _fileStorageService.Delete(fileUrl);
+                    await _fileStorageService.DeleteAsync(fileUrl, ct);
                 }
                 return Result<Guid>.Fail(ErrorCode.StorageError, $"Photo upload failed: {ex.Message}");
             }
@@ -410,7 +410,7 @@ namespace SwapIt.BLL.Services.Implementations
                 {
                     foreach (var fileUrl in newlySavedFileUrls)
                     {
-                        _fileStorageService.Delete(fileUrl);
+                        await _fileStorageService.DeleteAsync(fileUrl, ct);
                     }
                     return Result.Fail(ErrorCode.StorageError, $"Photo upload failed: {ex.Message}");
                 }
@@ -420,7 +420,7 @@ namespace SwapIt.BLL.Services.Implementations
             var removedImages = listing.ListingImages.Where(img => !dto.KeepImageIds.Contains(img.Id)).ToList();
             foreach (var rem in removedImages)
             {
-                _fileStorageService.Delete(rem.ImagePath);
+                await _fileStorageService.DeleteAsync(rem.ImagePath, ct);
             }
 
             // Update basic fields

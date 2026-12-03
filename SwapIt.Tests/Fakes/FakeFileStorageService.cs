@@ -20,13 +20,13 @@ namespace SwapIt.Tests.Fakes
             return Task.FromResult(Result.Ok(path));
         }
 
-        public Result Delete(string? relativeUrl)
+        public Task<Result> DeleteAsync(string? relativeUrl, CancellationToken ct = default)
         {
             if (string.IsNullOrWhiteSpace(relativeUrl))
-                return Result.Ok();
+                return Task.FromResult(Result.Ok());
 
             DeletedFiles.Add(relativeUrl);
-            return Result.Ok();
+            return Task.FromResult(Result.Ok());
         }
     }
 }

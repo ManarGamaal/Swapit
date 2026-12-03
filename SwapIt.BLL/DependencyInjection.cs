@@ -6,6 +6,9 @@ using SwapIt.BLL.Rules;
 using SwapIt.BLL.Services.Implementations;
 using SwapIt.BLL.Services.Interfaces;
 using SwapIt.DAL;
+using Amazon;
+using Amazon.Runtime;
+using Amazon.S3;
 using System;
 
 namespace SwapIt.BLL
@@ -21,9 +24,69 @@ namespace SwapIt.BLL
             services.Configure<UploadOptions>(options =>
             {
                 var section = configuration.GetSection(UploadOptions.SectionName);
-                options.RootPath = section["RootPath"] ?? string.Empty;
-                options.RequestPath = section["RequestPath"] ?? string.Empty;
+                var legacySection = configuration.GetSection("Uploads");
+                options.Provider = section["Provider"] ?? "Local";
+                options.RootPath = section["RootPath"] ?? legacySection["RootPath"] ?? string.Empty;
+                options.RequestPath = section["RequestPath"] ?? legacySection["RequestPath"] ?? string.Empty;
+                options.Bucket = section["Bucket"] ?? string.Empty;
+                options.Region = section["Region"] ??
+                    configuration["AWS_REGION"] ??
+                    configuration["AWS_DEFAULT_REGION"] ??
+                    "us-east-1";
+                options.ServiceUrl = section["ServiceUrl"] ?? string.Empty;
+                options.PublicBaseUrl = section["PublicBaseUrl"] ?? string.Empty;
+                options.AccessKey = section["AccessKey"] ?? string.Empty;
+                options.SecretKey = section["SecretKey"] ?? string.Empty;
+                options.ForcePathStyle = bool.TryParse(section["ForcePathStyle"], out var forcePathStyle) &&
+                                         forcePathStyle;
             });
+
+            if (string.Equals(configuration["Storage:Provider"], "S3", StringComparison.OrdinalIgnoreCase))
+            {
+                var bucket = configuration["Storage:Bucket"];
+                var region = configuration["Storage:Region"];
+                var serviceUrl = configuration["Storage:ServiceUrl"];
+                var accessKey = configuration["Storage:AccessKey"];
+                var secretKey = configuration["Storage:SecretKey"];
+                var forcePathStyle = bool.TryParse(configuration["Storage:ForcePathStyle"], out var configuredForcePathStyle) &&
+                                     configuredForcePathStyle;
+                if (string.IsNullOrWhiteSpace(bucket))
+                {
+                    throw new InvalidOperationException("Storage:Bucket must be configured when Storage:Provider is S3.");
+                }
+
+                services.AddSingleton<IAmazonS3>(_ =>
+                {
+                    var clientConfig = new AmazonS3Config
+                    {
+                        ForcePathStyle = forcePathStyle || !string.IsNullOrWhiteSpace(serviceUrl)
+                    };
+                    if (string.IsNullOrWhiteSpace(region))
+                    {
+                        region = configuration["AWS_REGION"] ?? configuration["AWS_DEFAULT_REGION"] ?? "us-east-1";
+                    }
+
+                    clientConfig.RegionEndpoint = RegionEndpoint.GetBySystemName(region);
+                    if (!string.IsNullOrWhiteSpace(serviceUrl))
+                    {
+                        clientConfig.ServiceURL = serviceUrl;
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(accessKey) || !string.IsNullOrWhiteSpace(secretKey))
+                    {
+                        if (string.IsNullOrWhiteSpace(accessKey) || string.IsNullOrWhiteSpace(secretKey))
+                        {
+                            throw new InvalidOperationException("Both Storage:AccessKey and Storage:SecretKey must be configured together.");
+                        }
+
+                        return new AmazonS3Client(
+                            new BasicAWSCredentials(accessKey, secretKey),
+                            clientConfig);
+                    }
+
+                    return new AmazonS3Client(clientConfig);
+                });
+            }
 
             // Built-in Time Provider
             services.AddSingleton(TimeProvider.System);

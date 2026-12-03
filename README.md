@@ -240,6 +240,27 @@ Open the HTTPS address printed in the console. On first start the app creates th
 
 A hosted background service expires Pending swap proposals after 7 days and cancels unconfirmed swap orders after 48 hours. Its interval and thresholds are configured in the `Background` section of `appsettings.json`.
 
+### Deploy to Railway (Docker)
+
+Railway can build the solution-root `Dockerfile` directly. Set these variables in the Railway service:
+
+| Variable | Purpose |
+|---|---|
+| `ConnectionStrings__DefaultConnection` | PostgreSQL connection string |
+| `Database__AutoMigrate` | Set to `true` to apply EF migrations at startup |
+| `Seed__AdminEmail` / `Seed__AdminPassword` | Initial administrator credentials |
+| `Seed__DemoUserPassword` | Required only when `Seed__DemoData` is enabled |
+| `Storage__Provider` | Set to `S3` to use object storage |
+| `Storage__Bucket` / `Storage__Region` | S3 bucket and region |
+| `Storage__AccessKey` / `Storage__SecretKey` | Optional explicit credentials; otherwise the AWS credential provider chain is used |
+| `Storage__ServiceUrl` | Optional S3-compatible endpoint |
+| `Storage__PublicBaseUrl` | Optional public bucket/CDN base URL for uploaded images |
+| `Storage__ForcePathStyle` | Enable path-style bucket addressing if required by the endpoint |
+| `Email__DemoMode` | Controls the configured email demo mode |
+| `PORT` | Supplied by Railway; the app listens on this HTTP port |
+
+ASP.NET Core maps double-underscore environment variable names to configuration sections, so the same pattern works for other `Storage__*` and `Email__*` settings. The forwarded-header middleware trusts the proxy headers and must remain before HTTPS redirection. `/health` is available for Railway health checks.
+
 ---
 
 ## Running the Tests

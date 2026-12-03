@@ -299,7 +299,7 @@ namespace SwapIt.BLL.Services.Implementations
                 {
                     foreach (var savedUrl in savedUrls)
                     {
-                        _fileStorageService.Delete(savedUrl);
+                        await _fileStorageService.DeleteAsync(savedUrl, ct);
                     }
                     return Result.Fail(ErrorCode.StorageError, saveResult.Message);
                 }
@@ -369,14 +369,14 @@ namespace SwapIt.BLL.Services.Implementations
             {
                 foreach (var savedUrl in savedUrls)
                 {
-                    _fileStorageService.Delete(savedUrl);
+                    await _fileStorageService.DeleteAsync(savedUrl, ct);
                 }
                 throw;
             }
 
             foreach (var removedPath in removedPaths)
             {
-                _fileStorageService.Delete(removedPath);
+                await _fileStorageService.DeleteAsync(removedPath, ct);
             }
 
             return Result.Ok();

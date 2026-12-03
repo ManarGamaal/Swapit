@@ -1,0 +1,11 @@
+.git
+.vs
+.dotnet
+**/bin
+**/obj
+**/TestResults
+**/wwwroot/uploads/*
+!**/wwwroot/uploads/.gitkeep
+Database
+*.bak
+*.log

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -24,6 +25,19 @@ using System.Linq;
 
 var builder = WebApplication.CreateBuilder(args);
 
+var port = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrWhiteSpace(port))
+{
+    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+}
+
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
 // 1. Data Access and Business Logic Services
 builder.Services.AddDataAccess(builder.Configuration);
 builder.Services.AddBusinessServices(builder.Configuration);
@@ -44,10 +58,15 @@ if (builder.Services.All(s => s.ServiceType != typeof(IIdentityBridge)))
 // 3. Upload Options Configuration
 builder.Services.Configure<UploadOptions>(options =>
 {
-    options.RootPath = builder.Environment.WebRootPath ?? Path.Combine(builder.Environment.ContentRootPath, "wwwroot");
+    var configuredRootPath = builder.Configuration["Storage:RootPath"] ?? builder.Configuration["Uploads:RootPath"];
+    options.RootPath = !string.IsNullOrWhiteSpace(configuredRootPath)
+        ? configuredRootPath
+        : builder.Environment.WebRootPath ?? Path.Combine(builder.Environment.ContentRootPath, "wwwroot");
     // Files are stored in wwwroot/uploads/<folder>/ and the storage service already adds "/uploads/" to the URL.
     // A non-empty prefix here produced broken links like /uploads/uploads/listings/xxx.jpg.
-    options.RequestPath = string.Empty;
+    options.RequestPath = builder.Configuration["Storage:RequestPath"] ??
+                          builder.Configuration["Uploads:RequestPath"] ??
+                          string.Empty;
 });
 
 // 4. ASP.NET Core Identity with ApplicationUser, Guid keys, and Roles
@@ -120,6 +139,8 @@ if (builder.Configuration.GetValue<bool>("Background:Enabled", true))
 
 var app = builder.Build();
 
+app.UseForwardedHeaders();
+
 if (args.Contains("--validate-routes-only"))
 {
     SwapIt.PL.Validation.ViewRouteValidator.ValidateViewLinks(app.Environment.ContentRootPath, app.Logger);
@@ -128,16 +149,10 @@ if (args.Contains("--validate-routes-only"))
 
 // 7. Physical Upload Directories Initialization
 var webRoot = app.Environment.WebRootPath ?? Path.Combine(app.Environment.ContentRootPath, "wwwroot");
-var listingsUploadDir = Path.Combine(webRoot, "uploads", "listings");
-var avatarsUploadDir = Path.Combine(webRoot, "uploads", "avatars");
-
-if (!Directory.Exists(listingsUploadDir))
+if (!string.Equals(builder.Configuration["Storage:Provider"], "S3", StringComparison.OrdinalIgnoreCase))
 {
-    Directory.CreateDirectory(listingsUploadDir);
-}
-if (!Directory.Exists(avatarsUploadDir))
-{
-    Directory.CreateDirectory(avatarsUploadDir);
+    Directory.CreateDirectory(Path.Combine(webRoot, "uploads", "listings"));
+    Directory.CreateDirectory(Path.Combine(webRoot, "uploads", "avatars"));
 }
 
 // 8. Security Headers
@@ -182,28 +197,21 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
+app.MapGet("/health", () => Results.Ok(new { status = "Healthy" }));
+
 // 12. Database Migration & Seeding
-// Applies pending migrations on startup so the database and tables are created automatically on SQL Server.
-// Essential system seed (Roles, Admin, Categories, FeeSettings) runs in EVERY environment, idempotently.
-// Demo data runs only when Seed:DemoData is true.
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
-    var logger = services.GetRequiredService<ILogger<Program>>();
-    try
+    var dbContext = services.GetRequiredService<AppDbContext>();
+    if (builder.Configuration.GetValue<bool>("Database:AutoMigrate"))
     {
-        var dbContext = services.GetRequiredService<AppDbContext>();
         await dbContext.Database.MigrateAsync();
-        logger.LogInformation("Database migration applied successfully.");
+    }
 
-        var seeder = services.GetRequiredService<DbSeeder>();
-        await seeder.EnsureEssentialSeedAsync();
-        await seeder.SeedDemoDataIfRequestedAsync();
-    }
-    catch (Exception ex)
-    {
-        logger.LogError(ex, "An error occurred during database migration or seeding: {Message}", ex.Message);
-    }
+    var seeder = services.GetRequiredService<DbSeeder>();
+    await seeder.EnsureEssentialSeedAsync();
+    await seeder.SeedDemoDataIfRequestedAsync();
 }
 
 if (args.Contains("--seed-only"))

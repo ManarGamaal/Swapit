@@ -18,10 +18,11 @@ namespace SwapIt.BLL.Services.Interfaces
         Task<Result<string>> SaveAsync(FileUploadDto file, string folder, CancellationToken ct = default);
 
         /// <summary>
-        /// Deletes an uploaded file from disk. Refuses any path attempting directory traversal outside the uploads directory.
+        /// Deletes an uploaded file from the configured storage provider.
         /// </summary>
         /// <param name="relativeUrl">Relative URL of the uploaded file</param>
+        /// <param name="ct">Cancellation token</param>
         /// <returns>Result indicating whether deletion succeeded or path was invalid</returns>
-        Result Delete(string? relativeUrl);
+        Task<Result> DeleteAsync(string? relativeUrl, CancellationToken ct = default);
     }
 }
