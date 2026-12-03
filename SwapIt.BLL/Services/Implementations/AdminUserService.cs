@@ -49,9 +49,9 @@ namespace SwapIt.BLL.Services.Implementations
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
                 var term = filter.Search.Trim();
-                userQuery = userQuery.Where(u => (u.FullName != null && EF.Functions.Like(u.FullName, $"%{term}%")) ||
-                                                 (u.Email != null && EF.Functions.Like(u.Email, $"%{term}%")) ||
-                                                 (u.PhoneNumber != null && EF.Functions.Like(u.PhoneNumber, $"%{term}%")));
+                userQuery = userQuery.Where(u => (u.FullName != null && EF.Functions.ILike(u.FullName, $"%{term}%")) ||
+                                                 (u.Email != null && EF.Functions.ILike(u.Email, $"%{term}%")) ||
+                                                 (u.PhoneNumber != null && EF.Functions.ILike(u.PhoneNumber, $"%{term}%")));
             }
 
             if (filter.UserId.HasValue)

@@ -82,10 +82,10 @@ namespace SwapIt.DAL.Models
         public DateTime? CompletedAt { get; set; }
 
         /// <summary>
-        /// Concurrency token updated by SQL Server on each change to prevent race conditions during transitions (BR-04, BR-11).
+        /// PostgreSQL xmin concurrency token to prevent race conditions during transitions (BR-04, BR-11).
         /// </summary>
         [Timestamp]
-        public byte[] RowVersion { get; set; } = Array.Empty<byte>();
+        public uint RowVersion { get; set; }
 
         // Navigations
         /// <summary>Originating swap proposal if this order was spawned from an accepted trade offer (BR-07).</summary>

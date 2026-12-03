@@ -18,16 +18,16 @@ namespace SwapIt.DAL.Data.Configurations
             // Single configuration row pattern: prevents autoincrement ID generation
             builder.Property(f => f.Id).ValueGeneratedNever();
 
-            builder.Property(f => f.SwapFeePerParty).HasColumnType("decimal(18,2)");
-            builder.Property(f => f.SaleCommissionPercent).HasColumnType("decimal(18,2)");
-            builder.Property(f => f.ShippingFee).HasColumnType("decimal(18,2)");
+            builder.Property(f => f.SwapFeePerParty).HasPrecision(18, 2);
+            builder.Property(f => f.SaleCommissionPercent).HasPrecision(18, 2);
+            builder.Property(f => f.ShippingFee).HasPrecision(18, 2);
 
             // Database-level check constraints to guarantee business integrity
             builder.ToTable(t =>
             {
-                t.HasCheckConstraint("CK_FeeSettings_SwapFee", "[SwapFeePerParty] >= 0");
-                t.HasCheckConstraint("CK_FeeSettings_Commission", "[SaleCommissionPercent] BETWEEN 0 AND 100");
-                t.HasCheckConstraint("CK_FeeSettings_Shipping", "[ShippingFee] >= 0");
+                t.HasCheckConstraint("CK_FeeSettings_SwapFee", "\"SwapFeePerParty\" >= 0");
+                t.HasCheckConstraint("CK_FeeSettings_Commission", "\"SaleCommissionPercent\" BETWEEN 0 AND 100");
+                t.HasCheckConstraint("CK_FeeSettings_Shipping", "\"ShippingFee\" >= 0");
             });
 
             builder.HasOne(f => f.UpdatedByUser)

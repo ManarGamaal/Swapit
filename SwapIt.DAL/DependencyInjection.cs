@@ -7,7 +7,6 @@ using SwapIt.DAL.Models;
 using SwapIt.DAL.Repositories.Implementations;
 using SwapIt.DAL.Repositories.Interfaces;
 using System;
-using System.IO;
 
 namespace SwapIt.DAL
 {
@@ -23,7 +22,7 @@ namespace SwapIt.DAL
         public static IServiceCollection AddDataAccess(this IServiceCollection services, IConfiguration configuration)
         {
             var rawConnectionString = configuration.GetConnectionString("DefaultConnection")
-                ?? "Server=(localdb)\\MSSQLLocalDB;Database=SwapItDb;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True";
+                ?? "Host=localhost;Port=5432;Database=SwapItDb;Username=postgres;Password=postgres";
 
             var connectionString = ResolveConnectionString(rawConnectionString);
 
@@ -37,10 +36,9 @@ namespace SwapIt.DAL
         {
             var resolvedConnectionString = ResolveConnectionString(connectionString);
 
-            // Register AppDbContext with SQL Server provider
             services.AddDbContext<AppDbContext>(options =>
             {
-                options.UseSqlServer(resolvedConnectionString);
+                options.UseNpgsql(resolvedConnectionString);
             });
 
             // Identity stores registration for DAL models (ApplicationUser and IdentityRole<Guid>)
@@ -85,54 +83,79 @@ namespace SwapIt.DAL
                 return connectionString;
             }
 
-            var dataDirectory = ResolveDataDirectory();
-            if (connectionString.Contains("|DataDirectory|", StringComparison.OrdinalIgnoreCase))
+            var isPostgresUrl = connectionString.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase) ||
+                                connectionString.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase);
+            if (!isPostgresUrl)
             {
-                connectionString = connectionString.Replace("|DataDirectory|", dataDirectory, StringComparison.OrdinalIgnoreCase);
+                return connectionString;
             }
 
-            return connectionString;
-        }
-
-        public static string ResolveDataDirectory()
-        {
-            if (AppDomain.CurrentDomain.GetData("DataDirectory") is string existing && Directory.Exists(existing))
+            if (!Uri.TryCreate(connectionString, UriKind.Absolute, out var databaseUri))
             {
-                return existing;
+                throw new ArgumentException("The PostgreSQL URL is invalid.", nameof(connectionString));
             }
 
-            var probeRoots = new[]
+            var userInfo = databaseUri.UserInfo.Split(new[] { ':' }, 2);
+            var username = Uri.UnescapeDataString(userInfo[0]);
+            var password = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : string.Empty;
+            var database = Uri.UnescapeDataString(databaseUri.AbsolutePath.Trim('/'));
+            if (string.IsNullOrWhiteSpace(databaseUri.Host) ||
+                string.IsNullOrWhiteSpace(username) ||
+                string.IsNullOrWhiteSpace(database))
             {
-                AppContext.BaseDirectory,
-                Directory.GetCurrentDirectory()
+                throw new ArgumentException("The PostgreSQL URL must include a host, username, and database.", nameof(connectionString));
+            }
+
+            var builder = new Npgsql.NpgsqlConnectionStringBuilder
+            {
+                Host = databaseUri.Host,
+                Port = databaseUri.Port > 0 ? databaseUri.Port : 5432,
+                Database = database,
+                Username = username,
+                Password = password
             };
 
-            foreach (var probeRoot in probeRoots)
+            foreach (var parameter in databaseUri.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
             {
-                if (string.IsNullOrWhiteSpace(probeRoot))
+                var parts = parameter.Split(new[] { '=' }, 2);
+                var key = Uri.UnescapeDataString(parts[0].Replace('+', ' ')).ToLowerInvariant();
+                var value = parts.Length > 1 ? Uri.UnescapeDataString(parts[1].Replace('+', ' ')) : string.Empty;
+                if (key == "sslmode")
                 {
-                    continue;
+                    value = NormalizeSslMode(value);
                 }
 
-                var dir = new DirectoryInfo(probeRoot);
-                while (dir != null)
+                var builderKey = key switch
                 {
-                    var candidateDbDir = Path.Combine(dir.FullName, "Database");
-                    if (Directory.Exists(candidateDbDir) &&
-                        (File.Exists(Path.Combine(dir.FullName, "SwapIt.sln")) ||
-                         File.Exists(Path.Combine(candidateDbDir, "SwapItDb.mdf"))))
-                    {
-                        var resolvedPath = Path.GetFullPath(candidateDbDir);
-                        AppDomain.CurrentDomain.SetData("DataDirectory", resolvedPath);
-                        return resolvedPath;
-                    }
-                    dir = dir.Parent;
-                }
+                    "sslmode" => "SSL Mode",
+                    "channel_binding" => "Channel Binding",
+                    "application_name" => "Application Name",
+                    "connect_timeout" => "Timeout",
+                    "sslrootcert" => "Root Certificate",
+                    "sslcert" => "SSL Certificate",
+                    "sslkey" => "SSL Key",
+                    "options" => "Options",
+                    "target_session_attrs" => "Target Session Attributes",
+                    _ => throw new ArgumentException($"Unsupported PostgreSQL URL parameter '{key}'.", nameof(connectionString))
+                };
+                builder[builderKey] = value;
             }
 
-            var fallback = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "Database"));
-            AppDomain.CurrentDomain.SetData("DataDirectory", fallback);
-            return fallback;
+            return builder.ConnectionString;
+        }
+
+        private static string NormalizeSslMode(string value)
+        {
+            return value.ToLowerInvariant() switch
+            {
+                "disable" => "Disable",
+                "allow" => "Allow",
+                "prefer" => "Prefer",
+                "require" => "Require",
+                "verify-ca" => "VerifyCA",
+                "verify-full" => "VerifyFull",
+                _ => throw new ArgumentException($"Unsupported PostgreSQL SSL mode '{value}'.", nameof(value))
+            };
         }
     }
 }

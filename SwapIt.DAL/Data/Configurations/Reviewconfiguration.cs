@@ -18,7 +18,7 @@ namespace SwapIt.DAL.Data.Configurations
             builder.Property(r => r.Comment).HasMaxLength(1000);
 
             // Check constraint enforces valid star range (1 to 5) at database engine level
-            builder.ToTable(t => t.HasCheckConstraint("CK_Review_Rating", "[Rating] BETWEEN 1 AND 5"));
+            builder.ToTable(t => t.HasCheckConstraint("CK_Review_Rating", "\"Rating\" BETWEEN 1 AND 5"));
 
             // Relationships: Restrict deletion to preserve public reputation scores
             builder.HasOne(r => r.Order)

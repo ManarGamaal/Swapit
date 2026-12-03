@@ -149,9 +149,9 @@ namespace SwapIt.DAL.Repositories.Implementations
             if (!string.IsNullOrWhiteSpace(search))
             {
                 var term = search.Trim();
-                q = q.Where(o => EF.Functions.Like(o.OrderNumber, $"%{term}%") ||
-                                 o.OrderItems.Any(i => EF.Functions.Like(i.TitleSnapshot, $"%{term}%")) ||
-                                 o.OrderParties.Any(p => p.User != null && EF.Functions.Like(p.User.FullName, $"%{term}%")));
+                q = q.Where(o => EF.Functions.ILike(o.OrderNumber, $"%{term}%") ||
+                                 o.OrderItems.Any(i => EF.Functions.ILike(i.TitleSnapshot, $"%{term}%")) ||
+                                 o.OrderParties.Any(p => p.User != null && EF.Functions.ILike(p.User.FullName, $"%{term}%")));
             }
 
             if (!string.IsNullOrWhiteSpace(buyerSearch))
@@ -159,8 +159,8 @@ namespace SwapIt.DAL.Repositories.Implementations
                 var term = buyerSearch.Trim();
                 q = q.Where(o => o.OrderParties.Any(p => p.Role == PartyRole.Buyer &&
                     p.User != null &&
-                    (EF.Functions.Like(p.User.FullName, $"%{term}%") ||
-                     (p.User.Email != null && EF.Functions.Like(p.User.Email, $"%{term}%")))));
+                    (EF.Functions.ILike(p.User.FullName, $"%{term}%") ||
+                     (p.User.Email != null && EF.Functions.ILike(p.User.Email, $"%{term}%")))));
             }
 
             if (!string.IsNullOrWhiteSpace(sellerSearch))
@@ -168,8 +168,8 @@ namespace SwapIt.DAL.Repositories.Implementations
                 var term = sellerSearch.Trim();
                 q = q.Where(o => o.OrderParties.Any(p => p.Role == PartyRole.Seller &&
                     p.User != null &&
-                    (EF.Functions.Like(p.User.FullName, $"%{term}%") ||
-                     (p.User.Email != null && EF.Functions.Like(p.User.Email, $"%{term}%")))));
+                    (EF.Functions.ILike(p.User.FullName, $"%{term}%") ||
+                     (p.User.Email != null && EF.Functions.ILike(p.User.Email, $"%{term}%")))));
             }
 
             if (type.HasValue)
@@ -189,12 +189,13 @@ namespace SwapIt.DAL.Repositories.Implementations
 
             if (fromDate.HasValue)
             {
-                q = q.Where(o => o.CreatedAt >= fromDate.Value);
+                var fromUtc = DateTimeNormalization.ToUtc(fromDate.Value);
+                q = q.Where(o => o.CreatedAt >= fromUtc);
             }
 
             if (toDate.HasValue)
             {
-                var nextDay = toDate.Value.Date.AddDays(1);
+                var nextDay = DateTimeNormalization.ToUtc(toDate.Value).Date.AddDays(1);
                 q = q.Where(o => o.CreatedAt < nextDay);
             }
 
@@ -235,12 +236,13 @@ namespace SwapIt.DAL.Repositories.Implementations
 
             if (fromDate.HasValue)
             {
-                q = q.Where(o => (o.CompletedAt ?? o.CreatedAt) >= fromDate.Value);
+                var fromUtc = DateTimeNormalization.ToUtc(fromDate.Value);
+                q = q.Where(o => (o.CompletedAt ?? o.CreatedAt) >= fromUtc);
             }
 
             if (toDate.HasValue)
             {
-                var nextDay = toDate.Value.Date.AddDays(1);
+                var nextDay = DateTimeNormalization.ToUtc(toDate.Value).Date.AddDays(1);
                 q = q.Where(o => (o.CompletedAt ?? o.CreatedAt) < nextDay);
             }
 

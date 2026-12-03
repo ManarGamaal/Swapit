@@ -34,11 +34,11 @@ namespace SwapIt.DAL.Repositories.Implementations
             if (!string.IsNullOrWhiteSpace(search))
             {
                 var term = search.Trim();
-                q = q.Where(l => EF.Functions.Like(l.Action, $"%{term}%") ||
-                                 EF.Functions.Like(l.EntityType, $"%{term}%") ||
-                                 EF.Functions.Like(l.EntityId, $"%{term}%") ||
-                                 (l.Reason != null && EF.Functions.Like(l.Reason, $"%{term}%")) ||
-                                 (l.AdminUser != null && EF.Functions.Like(l.AdminUser.FullName, $"%{term}%")));
+                q = q.Where(l => EF.Functions.ILike(l.Action, $"%{term}%") ||
+                                 EF.Functions.ILike(l.EntityType, $"%{term}%") ||
+                                 EF.Functions.ILike(l.EntityId, $"%{term}%") ||
+                                 (l.Reason != null && EF.Functions.ILike(l.Reason, $"%{term}%")) ||
+                                 (l.AdminUser != null && EF.Functions.ILike(l.AdminUser.FullName, $"%{term}%")));
             }
 
             if (!string.IsNullOrWhiteSpace(entityType))
@@ -53,13 +53,14 @@ namespace SwapIt.DAL.Repositories.Implementations
 
             if (fromDate.HasValue)
             {
-                q = q.Where(l => l.CreatedAt >= fromDate.Value);
+                var fromUtc = DateTimeNormalization.ToUtc(fromDate.Value);
+                q = q.Where(l => l.CreatedAt >= fromUtc);
             }
 
             // Inclusive date range: advance to next midnight to include all records on toDate
             if (toDate.HasValue)
             {
-                var nextDay = toDate.Value.Date.AddDays(1);
+                var nextDay = DateTimeNormalization.ToUtc(toDate.Value).Date.AddDays(1);
                 q = q.Where(l => l.CreatedAt < nextDay);
             }
 

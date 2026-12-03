@@ -24,12 +24,12 @@ namespace SwapIt.DAL.Data.Configurations
             builder.Property(o => o.RowVersion).IsRowVersion();
 
             // Money & snapshot precision: stores immutable snapshot of fees and amounts (BR-08)
-            builder.Property(o => o.ItemPrice).HasColumnType("decimal(18,2)");
-            builder.Property(o => o.CommissionPercent).HasColumnType("decimal(18,2)");
-            builder.Property(o => o.CommissionAmount).HasColumnType("decimal(18,2)");
-            builder.Property(o => o.ShippingFee).HasColumnType("decimal(18,2)");
-            builder.Property(o => o.TotalAmount).HasColumnType("decimal(18,2)");
-            builder.Property(o => o.CashTopUp).HasColumnType("decimal(18,2)");
+            builder.Property(o => o.ItemPrice).HasPrecision(18, 2);
+            builder.Property(o => o.CommissionPercent).HasPrecision(18, 2);
+            builder.Property(o => o.CommissionAmount).HasPrecision(18, 2);
+            builder.Property(o => o.ShippingFee).HasPrecision(18, 2);
+            builder.Property(o => o.TotalAmount).HasPrecision(18, 2);
+            builder.Property(o => o.CashTopUp).HasPrecision(18, 2);
 
             // Address snapshot strings: preserves physical address at checkout time (BR-17)
             builder.Property(o => o.DeliveryAddressLabel).HasMaxLength(50);

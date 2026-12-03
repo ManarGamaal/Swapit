@@ -57,7 +57,7 @@ namespace SwapIt.DAL.Repositories.Implementations
             if (!string.IsNullOrWhiteSpace(query))
             {
                 var term = query.Trim();
-                q = q.Where(l => EF.Functions.Like(l.Title, $"%{term}%") || EF.Functions.Like(l.Description, $"%{term}%"));
+                q = q.Where(l => EF.Functions.ILike(l.Title, $"%{term}%") || EF.Functions.ILike(l.Description, $"%{term}%"));
             }
 
             if (listingType.HasValue)
@@ -189,7 +189,7 @@ namespace SwapIt.DAL.Repositories.Implementations
             if (!string.IsNullOrWhiteSpace(search))
             {
                 var term = search.Trim();
-                q = q.Where(l => EF.Functions.Like(l.Title, $"%{term}%") || EF.Functions.Like(l.Description, $"%{term}%"));
+                q = q.Where(l => EF.Functions.ILike(l.Title, $"%{term}%") || EF.Functions.ILike(l.Description, $"%{term}%"));
             }
 
             if (categoryId.HasValue && categoryId.Value != Guid.Empty)

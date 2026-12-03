@@ -17,7 +17,7 @@ namespace SwapIt.DAL.Data.Configurations
 
             builder.Property(p => p.Message).HasMaxLength(500);
             builder.Property(p => p.ResponseReason).HasMaxLength(300);
-            builder.Property(p => p.CashTopUpAtProposal).HasColumnType("decimal(18,2)").HasDefaultValue(0m);
+            builder.Property(p => p.CashTopUpAtProposal).HasPrecision(18, 2).HasDefaultValue(0m);
 
             // Relationships: Restrict deletion to preserve trade proposal audit trail
             builder.HasOne(p => p.TargetListing)
@@ -38,7 +38,7 @@ namespace SwapIt.DAL.Data.Configurations
             // Filtered Unique Index: prevents duplicate Pending proposals between the exact same listing pair (BR-06)
             builder.HasIndex(p => new { p.TargetListingId, p.OfferedListingId })
                    .IsUnique()
-                   .HasFilter("[Status] = 'Pending'");
+                   .HasFilter("\"Status\" = 'Pending'");
 
             // Indexes for proposer outbox and offered listing lookup
             builder.HasIndex(p => p.ProposerId);

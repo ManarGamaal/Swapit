@@ -62,6 +62,11 @@ namespace SwapIt.DAL.Data
             // Decimal precision (18,2) for all decimal/money fields: prevents truncation of monetary values
             configurationBuilder.Properties<decimal>().HavePrecision(18, 2);
             configurationBuilder.Properties<decimal?>().HavePrecision(18, 2);
+
+            configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
+            configurationBuilder.Properties<DateTime?>().HaveConversion<NullableUtcDateTimeConverter>();
+            configurationBuilder.Properties<DateTimeOffset>().HaveConversion<UtcDateTimeOffsetConverter>();
+            configurationBuilder.Properties<DateTimeOffset?>().HaveConversion<NullableUtcDateTimeOffsetConverter>();
         }
 
         /// <summary>

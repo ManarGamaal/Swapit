@@ -23,10 +23,10 @@ namespace SwapIt.DAL.Data.Configurations
             builder.Property(p => p.PhoneNumber).HasMaxLength(20);
 
             // Fee snapshot precision: preserves exact financial amounts (BR-08)
-            builder.Property(p => p.PlatformFee).HasColumnType("decimal(18,2)");
-            builder.Property(p => p.ShippingFee).HasColumnType("decimal(18,2)");
-            builder.Property(p => p.AmountToPay).HasColumnType("decimal(18,2)");
-            builder.Property(p => p.AmountToReceive).HasColumnType("decimal(18,2)");
+            builder.Property(p => p.PlatformFee).HasPrecision(18, 2);
+            builder.Property(p => p.ShippingFee).HasPrecision(18, 2);
+            builder.Property(p => p.AmountToPay).HasPrecision(18, 2);
+            builder.Property(p => p.AmountToReceive).HasPrecision(18, 2);
 
             // Relationships: Restrict deletion to preserve transaction history
             builder.HasOne(p => p.Order)

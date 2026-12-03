@@ -53,11 +53,11 @@ namespace SwapIt.DAL.Models
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         /// <summary>
-        /// Concurrency token updated by SQL Server on every row modification (BR-04).
+        /// PostgreSQL xmin concurrency token used to prevent concurrent listing updates (BR-04).
         /// Prevents race conditions when two users simultaneously place orders or accept swaps.
         /// </summary>
         [Timestamp]
-        public byte[] RowVersion { get; set; } = Array.Empty<byte>();
+        public uint RowVersion { get; set; }
 
         // Navigation Properties
         /// <summary>Identifier of the user who owns the listing; cannot trade with self (BR-05).</summary>
