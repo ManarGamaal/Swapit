@@ -107,6 +107,8 @@ namespace SwapIt.PL.ViewModels
 
         public List<ListingImageItemViewModel> ExistingImages { get; set; } = new List<ListingImageItemViewModel>();
 
+        public List<Guid> KeepImageIds { get; set; } = new List<Guid>();
+
         [Display(Name = "Upload Photos (1 to 6 images)")]
         public List<IFormFile>? NewImages { get; set; }
 

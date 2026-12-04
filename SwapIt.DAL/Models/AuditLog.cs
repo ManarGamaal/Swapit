@@ -25,7 +25,7 @@ namespace SwapIt.DAL.Models
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         // Navigations
-        public Guid AdminUserId { get; set; }
+        public Guid? AdminUserId { get; set; }
         public ApplicationUser? AdminUser { get; set; }
     }
 }

@@ -254,12 +254,14 @@ Railway can build the solution-root `Dockerfile` directly. Set these variables i
 | `Storage__Bucket` / `Storage__Region` | S3 bucket and region |
 | `Storage__AccessKey` / `Storage__SecretKey` | Optional explicit credentials; otherwise the AWS credential provider chain is used |
 | `Storage__ServiceUrl` | Optional S3-compatible endpoint |
-| `Storage__PublicBaseUrl` | Optional public bucket/CDN base URL for uploaded images |
+| `Storage__PublicBaseUrl` | Optional public root/CDN URL; the bucket and object key are appended unless the URL already ends with the bucket |
 | `Storage__ForcePathStyle` | Enable path-style bucket addressing if required by the endpoint |
 | `Email__DemoMode` | Controls the configured email demo mode |
 | `PORT` | Supplied by Railway; the app listens on this HTTP port |
 
 ASP.NET Core maps double-underscore environment variable names to configuration sections, so the same pattern works for other `Storage__*` and `Email__*` settings. The forwarded-header middleware trusts the proxy headers and must remain before HTTPS redirection. `/health` is available for Railway health checks.
+
+Listing photos support up to six images at 5 MB each. Kestrel and multipart form limits are set to 35 MiB to allow the full upload plus form overhead.
 
 ---
 

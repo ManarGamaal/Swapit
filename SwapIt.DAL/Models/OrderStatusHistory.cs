@@ -24,7 +24,7 @@ namespace SwapIt.DAL.Models
         public Order? Order { get; set; }
 
         /// <summary>User ID of the party or administrator who triggered the status update.</summary>
-        public Guid ChangedByUserId { get; set; }
+        public Guid? ChangedByUserId { get; set; }
         public ApplicationUser? ChangedByUser { get; set; }
     }
 }

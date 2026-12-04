@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using SwapIt.BLL.Common;
 using SwapIt.BLL.DTOs.Category;
 using SwapIt.BLL.DTOs.Listing;
@@ -23,17 +24,20 @@ namespace SwapIt.BLL.Services.Implementations
         private readonly IFileStorageService _fileStorageService;
         private readonly INotificationService _notificationService;
         private readonly TimeProvider _timeProvider;
+        private readonly ILogger<ListingService> _logger;
 
         public ListingService(
             IUnitOfWork unitOfWork,
             IFileStorageService fileStorageService,
             INotificationService notificationService,
-            TimeProvider timeProvider)
+            TimeProvider timeProvider,
+            ILogger<ListingService> logger)
         {
             _unitOfWork = unitOfWork;
             _fileStorageService = fileStorageService;
             _notificationService = notificationService;
             _timeProvider = timeProvider;
+            _logger = logger;
         }
 
         public async Task<Result<PagedResult<ListingCardDto>>> BrowseAsync(
@@ -310,11 +314,12 @@ namespace SwapIt.BLL.Services.Implementations
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Photo upload failed while creating a listing for user {UserId}.", userId);
                 foreach (var fileUrl in savedFileUrls)
                 {
                     await _fileStorageService.DeleteAsync(fileUrl, ct);
                 }
-                return Result<Guid>.Fail(ErrorCode.StorageError, $"Photo upload failed: {ex.Message}");
+                return Result<Guid>.Fail(ErrorCode.StorageError, "Photo upload failed. Please try again.");
             }
 
             // Price rule: Swap forces price to null
@@ -408,11 +413,12 @@ namespace SwapIt.BLL.Services.Implementations
                 }
                 catch (Exception ex)
                 {
+                    _logger.LogError(ex, "Photo upload failed while updating listing {ListingId} for user {UserId}.", id, userId);
                     foreach (var fileUrl in newlySavedFileUrls)
                     {
                         await _fileStorageService.DeleteAsync(fileUrl, ct);
                     }
-                    return Result.Fail(ErrorCode.StorageError, $"Photo upload failed: {ex.Message}");
+                    return Result.Fail(ErrorCode.StorageError, "Photo upload failed. Please try again.");
                 }
             }
 

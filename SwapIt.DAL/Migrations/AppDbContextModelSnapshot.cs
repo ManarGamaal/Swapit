@@ -289,7 +289,7 @@ namespace SwapIt.DAL.Migrations
                         .HasMaxLength(60)
                         .HasColumnType("character varying(60)");
 
-                    b.Property<Guid>("AdminUserId")
+                    b.Property<Guid?>("AdminUserId")
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
@@ -906,7 +906,7 @@ namespace SwapIt.DAL.Migrations
                     b.Property<DateTime>("ChangedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("ChangedByUserId")
+                    b.Property<Guid?>("ChangedByUserId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("FromStatus")
@@ -1185,8 +1185,7 @@ namespace SwapIt.DAL.Migrations
                     b.HasOne("SwapIt.DAL.Models.ApplicationUser", "AdminUser")
                         .WithMany("AuditLogs")
                         .HasForeignKey("AdminUserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("AdminUser");
                 });
@@ -1382,8 +1381,7 @@ namespace SwapIt.DAL.Migrations
                     b.HasOne("SwapIt.DAL.Models.ApplicationUser", "ChangedByUser")
                         .WithMany()
                         .HasForeignKey("ChangedByUserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("SwapIt.DAL.Models.Order", "Order")
                         .WithMany("OrderStatusHistories")

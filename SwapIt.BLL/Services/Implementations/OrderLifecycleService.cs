@@ -346,7 +346,7 @@ namespace SwapIt.BLL.Services.Implementations
             else if (targetStatus == OrderStatus.Cancelled)
             {
                 order.CancelReason = cancelReason ?? note;
-                order.CancelledByUserId = actorUserId;
+                order.CancelledByUserId = isSystem ? null : actorUserId;
 
                 // Refund payment if was paid
                 if (order.PaymentStatus == PaymentStatus.Paid)
@@ -364,11 +364,6 @@ namespace SwapIt.BLL.Services.Implementations
                 }
             }
 
-            // Determine effective user for status history (satisfying foreign key constraint to AspNetUsers)
-            var effectiveUserId = (isSystem && actorUserId == Guid.Empty)
-                ? (order.OrderParties.FirstOrDefault()?.UserId ?? Guid.Empty)
-                : actorUserId;
-
             // Record status history entry
             var history = new OrderStatusHistory
             {
@@ -377,7 +372,7 @@ namespace SwapIt.BLL.Services.Implementations
                 FromStatus = oldStatus,
                 ToStatus = targetStatus,
                 Note = isSystem ? $"[System Auto-Cancelled] {cancelReason ?? note}" : (cancelReason ?? note),
-                ChangedByUserId = effectiveUserId,
+                ChangedByUserId = isSystem ? null : actorUserId,
                 ChangedAt = nowUtc
             };
             _uow.Repository<OrderStatusHistory>().Add(history);
@@ -393,7 +388,7 @@ namespace SwapIt.BLL.Services.Implementations
                     OldValue = oldStatus.ToString(),
                     NewValue = targetStatus.ToString(),
                     Reason = cancelReason ?? note,
-                    AdminUserId = effectiveUserId
+                    AdminUserId = isSystem ? null : actorUserId
                 }, ct);
             }
 

@@ -7,7 +7,7 @@
         <input type="hidden" asp-for="Id" />
     }
 
-    <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3 small mb-4"></div>
+    <div asp-validation-summary="All" class="alert alert-danger rounded-3 small mb-4"></div>
 
     <!-- 1. Basic Details Card -->
     <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
@@ -226,7 +226,7 @@
                             <button type="button" class="btn btn-danger btn-icon btn-remove-existing-image position-absolute top-0 end-0 m-2 shadow-sm" style="width: 28px; height: 28px; font-size: 0.75rem;" title="Remove photo">
                                 <i class="bi bi-x"></i>
                             </button>
-                            <input type="hidden" name="ExistingImageIds" value="@img.Id" />
+                            <input type="hidden" name="KeepImageIds" value="@img.Id" />
                         </div>
                     </div>
                 }

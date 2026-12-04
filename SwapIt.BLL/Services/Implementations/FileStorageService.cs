@@ -1,5 +1,6 @@
 using Amazon.S3;
 using Amazon.S3.Model;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using SwapIt.BLL.Common;
 using SwapIt.BLL.Common.Options;
@@ -22,10 +23,15 @@ namespace SwapIt.BLL.Services.Implementations
 
         private readonly UploadOptions _options;
         private readonly IAmazonS3? _s3Client;
+        private readonly ILogger<FileStorageService> _logger;
 
-        public FileStorageService(IOptions<UploadOptions> options, IAmazonS3? s3Client = null)
+        public FileStorageService(
+            IOptions<UploadOptions> options,
+            ILogger<FileStorageService> logger,
+            IAmazonS3? s3Client = null)
         {
             _options = options.Value;
+            _logger = logger;
             _s3Client = s3Client;
         }
 
@@ -49,10 +55,33 @@ namespace SwapIt.BLL.Services.Implementations
             if (!AllowedContentTypes.Contains(contentType))
                 return Result<string>.Fail(ErrorCode.ValidationError, "Invalid image MIME content type.");
 
+            using var seekableContent = new MemoryStream();
+            try
+            {
+                if (file.Content.CanSeek)
+                {
+                    file.Content.Position = 0;
+                }
+
+                await file.Content.CopyToAsync(seekableContent, ct);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to read uploaded image {FileName}.", file.FileName);
+                return Result<string>.Fail(ErrorCode.StorageError, "The photo could not be read. Please try again.");
+            }
+
+            if (seekableContent.Length > MaxFileSizeBytes)
+                return Result<string>.Fail(ErrorCode.ValidationError, "File size exceeds the 5 MB maximum limit.");
+
+            seekableContent.Position = 0;
+
             // Inspect magic bytes signature
-            var signatureResult = await ValidateMagicBytesAsync(file.Content, ext, ct);
+            var signatureResult = await ValidateMagicBytesAsync(seekableContent, ext, ct);
             if (!signatureResult.IsSuccess)
                 return Result<string>.Fail(ErrorCode.ValidationError, signatureResult.Message);
+
+            seekableContent.Position = 0;
 
             if (string.Equals(_options.Provider, "S3", StringComparison.OrdinalIgnoreCase))
             {
@@ -64,16 +93,11 @@ namespace SwapIt.BLL.Services.Implementations
                 var key = $"uploads/{normalizedFolder}/{Guid.NewGuid():N}{ext}";
                 try
                 {
-                    if (file.Content.CanSeek)
-                    {
-                        file.Content.Position = 0;
-                    }
-
                     await _s3Client.PutObjectAsync(new PutObjectRequest
                     {
                         BucketName = _options.Bucket,
                         Key = key,
-                        InputStream = file.Content,
+                        InputStream = seekableContent,
                         ContentType = contentType
                     }, ct);
 
@@ -81,7 +105,12 @@ namespace SwapIt.BLL.Services.Implementations
                 }
                 catch (Exception ex)
                 {
-                    return Result<string>.Fail(ErrorCode.StorageError, $"Failed to persist uploaded file: {ex.Message}");
+                    _logger.LogError(
+                        ex,
+                        "Failed to upload image to S3 bucket {BucketName} with object key {ObjectKey}.",
+                        _options.Bucket,
+                        key);
+                    return Result<string>.Fail(ErrorCode.StorageError, "The photo could not be uploaded. Please try again.");
                 }
             }
 
@@ -100,10 +129,7 @@ namespace SwapIt.BLL.Services.Implementations
             {
                 using (var destStream = new FileStream(destinationFilePath, FileMode.Create, FileAccess.Write, FileShare.None, 4096, true))
                 {
-                    if (file.Content.CanSeek)
-                        file.Content.Position = 0;
-
-                    await file.Content.CopyToAsync(destStream, ct);
+                    await seekableContent.CopyToAsync(destStream, ct);
                 }
 
                 var requestPrefix = !string.IsNullOrWhiteSpace(_options.RequestPath)
@@ -202,7 +228,16 @@ namespace SwapIt.BLL.Services.Implementations
             var escapedKey = string.Join("/", key.Split('/').Select(Uri.EscapeDataString));
             if (!string.IsNullOrWhiteSpace(_options.PublicBaseUrl))
             {
-                return $"{_options.PublicBaseUrl.TrimEnd('/')}/{escapedKey}";
+                var publicBaseUrl = _options.PublicBaseUrl.TrimEnd('/');
+                var basePathLastSegment = Uri.TryCreate(publicBaseUrl, UriKind.Absolute, out var publicBaseUri)
+                    ? publicBaseUri.AbsolutePath.TrimEnd('/').Split('/').LastOrDefault()
+                    : null;
+                var bucketIsInBasePath = string.Equals(
+                    Uri.UnescapeDataString(basePathLastSegment ?? string.Empty),
+                    _options.Bucket,
+                    StringComparison.Ordinal);
+                var bucketPath = bucketIsInBasePath ? string.Empty : $"/{Uri.EscapeDataString(_options.Bucket)}";
+                return $"{publicBaseUrl}{bucketPath}/{escapedKey}";
             }
 
             if (!string.IsNullOrWhiteSpace(_options.ServiceUrl))

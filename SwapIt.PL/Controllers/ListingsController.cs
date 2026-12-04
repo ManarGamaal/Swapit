@@ -217,6 +217,7 @@ namespace SwapIt.PL.Controllers
                     IsCover = img.IsCover,
                     SortOrder = img.SortOrder
                 }).ToList(),
+                KeepImageIds = res.Data.Images.Select(img => img.Id).ToList(),
                 AvailableCategories = categories,
                 AvailableGovernorates = EgyptianGovernorates
             };
@@ -233,7 +234,7 @@ namespace SwapIt.PL.Controllers
         {
             if (!ModelState.IsValid)
             {
-                await PopulateFormOptionsAsync(model, ct);
+                await PopulateEditFormAsync(model, id, ct);
                 return View(model);
             }
 
@@ -252,7 +253,7 @@ namespace SwapIt.PL.Controllers
                 AcceptedCategoryIds = model.AcceptAnyCategory ? new List<Guid>() : (model.AcceptedCategoryIds ?? new List<Guid>()),
                 WantedDescription = model.ListingType == ListingType.Sale ? null : model.WantedDescription?.Trim(),
                 CashTopUp = model.ListingType == ListingType.Sale ? 0m : model.CashTopUp,
-                KeepImageIds = model.ExistingImages?.Select(i => i.Id).ToList() ?? new List<Guid>(),
+                KeepImageIds = model.KeepImageIds ?? new List<Guid>(),
                 NewImages = fileDtos
             };
 
@@ -260,7 +261,7 @@ namespace SwapIt.PL.Controllers
             if (!res.IsSuccess)
             {
                 AddErrors(res);
-                await PopulateFormOptionsAsync(model, ct);
+                await PopulateEditFormAsync(model, id, ct);
                 return View(model);
             }
 
@@ -334,6 +335,29 @@ namespace SwapIt.PL.Controllers
                 .Select(c => c.ToEntity())
                 .ToList();
             model.AvailableGovernorates = EgyptianGovernorates;
+        }
+
+        private async Task PopulateEditFormAsync(ListingFormViewModel model, Guid id, CancellationToken ct)
+        {
+            await PopulateFormOptionsAsync(model, ct);
+
+            var result = await _listingService.GetDetailsAsync(id, CurrentUserId, ct, User.IsInRole("Admin"));
+            if (!result.IsSuccess || result.Data == null || !result.Data.IsOwner)
+            {
+                return;
+            }
+
+            var retainedImageIds = model.KeepImageIds.ToHashSet();
+            model.ExistingImages = result.Data.Images
+                .Where(image => retainedImageIds.Contains(image.Id))
+                .Select(image => new ListingImageItemViewModel
+                {
+                    Id = image.Id,
+                    ImagePath = image.ImagePath,
+                    IsCover = image.IsCover,
+                    SortOrder = image.SortOrder
+                })
+                .ToList();
         }
     }
 }
