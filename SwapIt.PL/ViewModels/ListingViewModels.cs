@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using SwapIt.DAL.Models;
 using SwapIt.DAL.Models.Enums;
+using SwapIt.PL.ModelBinding;
 
 namespace SwapIt.PL.ViewModels
 {
@@ -88,8 +90,8 @@ namespace SwapIt.PL.ViewModels
         [Display(Name = "Listing Type")]
         public ListingType ListingType { get; set; } = ListingType.Sale;
 
-        [Range(1, 1000000, ErrorMessage = "Price must be between EGP 1 and 1,000,000.")]
         [Display(Name = "Sale Price (EGP)")]
+        [ModelBinder(BinderType = typeof(InvariantDecimalModelBinder))]
         public decimal? Price { get; set; }
 
         [Display(Name = "Open to any category for swap")]
@@ -103,6 +105,7 @@ namespace SwapIt.PL.ViewModels
         public string? WantedDescription { get; set; }
 
         [Display(Name = "Cash Top-Up (EGP)")]
+        [ModelBinder(BinderType = typeof(InvariantDecimalModelBinder))]
         public decimal CashTopUp { get; set; } = 0;
 
         public List<ListingImageItemViewModel> ExistingImages { get; set; } = new List<ListingImageItemViewModel>();

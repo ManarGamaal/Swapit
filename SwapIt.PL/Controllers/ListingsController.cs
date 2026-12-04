@@ -129,6 +129,8 @@ namespace SwapIt.PL.Controllers
         [RequestFormLimits(MultipartBodyLengthLimit = 35 * 1024 * 1024)]
         public async Task<IActionResult> Create(ListingFormViewModel model, CancellationToken ct)
         {
+            NormalizeListingAmounts(model);
+
             if (model.NewImages == null || model.NewImages.Count == 0)
             {
                 ModelState.AddModelError(nameof(model.NewImages), "Please add at least one photo of your item before publishing.");
@@ -232,6 +234,8 @@ namespace SwapIt.PL.Controllers
         [RequestFormLimits(MultipartBodyLengthLimit = 35 * 1024 * 1024)]
         public async Task<IActionResult> Edit(Guid id, ListingFormViewModel model, CancellationToken ct)
         {
+            NormalizeListingAmounts(model);
+
             if (!ModelState.IsValid)
             {
                 await PopulateEditFormAsync(model, id, ct);
@@ -358,6 +362,21 @@ namespace SwapIt.PL.Controllers
                     SortOrder = image.SortOrder
                 })
                 .ToList();
+        }
+
+        private void NormalizeListingAmounts(ListingFormViewModel model)
+        {
+            if (model.ListingType == ListingType.Swap)
+            {
+                model.Price = null;
+                ModelState.Remove(nameof(model.Price));
+            }
+
+            if (model.ListingType == ListingType.Sale)
+            {
+                model.CashTopUp = 0m;
+                ModelState.Remove(nameof(model.CashTopUp));
+            }
         }
     }
 }

@@ -18,7 +18,10 @@ namespace SwapIt.PL.Controllers
                 {
                     foreach (var err in errors)
                     {
-                        ModelState.AddModelError(key, err);
+                        if (!string.IsNullOrWhiteSpace(err))
+                        {
+                            ModelState.AddModelError(key, err);
+                        }
                     }
                 }
             }

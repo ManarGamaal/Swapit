@@ -289,7 +289,7 @@ namespace SwapIt.BLL.Services.Implementations
             }
 
             // BR-01: Validation
-            var validation = await ValidateListingFieldsAsync(dto.Title, dto.Description, dto.CategoryId, dto.Condition, dto.Governorate, dto.ListingType, dto.Price, dto.AcceptAnyCategory, dto.AcceptedCategoryIds, dto.CashTopUp, ct);
+            var validation = await ValidateListingFieldsAsync(dto.Title, dto.Description, dto.CategoryId, dto.Condition, dto.Governorate, dto.ListingType, dto.Price, dto.AcceptAnyCategory, dto.AcceptedCategoryIds, ct);
             if (!validation.IsSuccess)
                 return Result<Guid>.Fail(validation.ErrorCode, validation.Message, validation.Errors);
 
@@ -337,7 +337,7 @@ namespace SwapIt.BLL.Services.Implementations
                 Price = finalPrice,
                 AcceptAnyCategory = dto.AcceptAnyCategory,
                 WantedDescription = dto.ListingType != ListingType.Sale ? dto.WantedDescription?.Trim() : null,
-                CashTopUp = dto.ListingType != ListingType.Sale ? Math.Max(0, dto.CashTopUp) : 0m,
+                CashTopUp = dto.ListingType != ListingType.Sale ? dto.CashTopUp : 0m,
                 Status = ListingStatus.Active,
                 ApprovalStatus = ListingApprovalStatus.Pending,
                 CreatedAt = _timeProvider.GetUtcNow().UtcDateTime
@@ -384,7 +384,7 @@ namespace SwapIt.BLL.Services.Implementations
             if (await _unitOfWork.Orders.HasActiveOrderForListingAsync(id, ct))
                 return Result.Fail(ErrorCode.InvalidOperation, "Cannot edit a listing that has an open order.");
 
-            var validation = await ValidateListingFieldsAsync(dto.Title, dto.Description, dto.CategoryId, dto.Condition, dto.Governorate, dto.ListingType, dto.Price, dto.AcceptAnyCategory, dto.AcceptedCategoryIds, dto.CashTopUp, ct);
+            var validation = await ValidateListingFieldsAsync(dto.Title, dto.Description, dto.CategoryId, dto.Condition, dto.Governorate, dto.ListingType, dto.Price, dto.AcceptAnyCategory, dto.AcceptedCategoryIds, ct);
             if (!validation.IsSuccess)
                 return Result.Fail(validation.ErrorCode, validation.Message, validation.Errors);
 
@@ -439,7 +439,7 @@ namespace SwapIt.BLL.Services.Implementations
             listing.Price = dto.ListingType == ListingType.Swap ? null : dto.Price;
             listing.AcceptAnyCategory = dto.AcceptAnyCategory;
             listing.WantedDescription = dto.ListingType != ListingType.Sale ? dto.WantedDescription?.Trim() : null;
-            listing.CashTopUp = dto.ListingType != ListingType.Sale ? Math.Max(0, dto.CashTopUp) : 0m;
+            listing.CashTopUp = dto.ListingType != ListingType.Sale ? dto.CashTopUp : 0m;
             listing.ApprovalStatus = ListingApprovalStatus.Pending;
             listing.RejectionReason = null;
             listing.ReviewedByAdminId = null;
@@ -684,7 +684,6 @@ namespace SwapIt.BLL.Services.Implementations
             decimal? price,
             bool acceptAnyCategory,
             List<Guid>? acceptedCategoryIds,
-            decimal cashTopUp,
             CancellationToken ct)
         {
             var errors = new Dictionary<string, string[]>();
@@ -710,12 +709,9 @@ namespace SwapIt.BLL.Services.Implementations
 
             if (listingType is ListingType.Sale or ListingType.Both)
             {
-                if (!price.HasValue || price.Value <= 0)
-                    errors["Price"] = new[] { "Sale price is required and must be greater than zero." };
+                if (!price.HasValue || price.Value < 1m || price.Value > 1_000_000m)
+                    errors["Price"] = new[] { "Price must be between EGP 1 and EGP 1,000,000." };
             }
-
-            if (cashTopUp < 0)
-                errors["CashTopUp"] = new[] { "Cash top-up cannot be negative." };
 
             if (listingType is ListingType.Swap or ListingType.Both)
             {

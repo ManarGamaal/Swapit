@@ -101,7 +101,10 @@ namespace SwapIt.PL.Controllers
             {
                 foreach (var err in createResult.Errors)
                 {
-                    ModelState.AddModelError(string.Empty, err.Description);
+                    if (!string.IsNullOrWhiteSpace(err.Description))
+                    {
+                        ModelState.AddModelError(string.Empty, err.Description);
+                    }
                 }
                 return View(model);
             }
@@ -297,7 +300,10 @@ namespace SwapIt.PL.Controllers
                 var validationResult = await validator.ValidateAsync(_userManager, user, model.NewPassword);
                 foreach (var error in validationResult.Errors)
                 {
-                    ModelState.AddModelError(nameof(model.NewPassword), error.Description);
+                    if (!string.IsNullOrWhiteSpace(error.Description))
+                    {
+                        ModelState.AddModelError(nameof(model.NewPassword), error.Description);
+                    }
                 }
             }
 
@@ -398,7 +404,10 @@ namespace SwapIt.PL.Controllers
             {
                 foreach (var error in result.Errors)
                 {
-                    ModelState.AddModelError(string.Empty, error.Description);
+                    if (!string.IsNullOrWhiteSpace(error.Description))
+                    {
+                        ModelState.AddModelError(string.Empty, error.Description);
+                    }
                 }
                 return await ReturnVerificationViewAsync(model, pending.UserId, ct);
             }
@@ -590,7 +599,10 @@ namespace SwapIt.PL.Controllers
             {
                 foreach (var err in result.Errors)
                 {
-                    ModelState.AddModelError(string.Empty, err.Description);
+                    if (!string.IsNullOrWhiteSpace(err.Description))
+                    {
+                        ModelState.AddModelError(string.Empty, err.Description);
+                    }
                 }
                 return View(model);
             }

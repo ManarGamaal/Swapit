@@ -5,7 +5,9 @@
 document.addEventListener('DOMContentLoaded', function () {
     const typeRadios = document.querySelectorAll('input[name="ListingType"]');
     const priceSection = document.getElementById('priceSection');
+    const priceInput = document.getElementById('Price');
     const swapSection = document.getElementById('swapSection');
+    const cashTopUpInput = document.getElementById('CashTopUp');
     const acceptAnyCategoryCheck = document.getElementById('acceptAnyCategoryCheck');
     const specificCategoriesContainer = document.getElementById('specificCategoriesContainer');
 
@@ -19,12 +21,18 @@ document.addEventListener('DOMContentLoaded', function () {
         if (val === 'Sale' || val === '1') {
             if (priceSection) priceSection.style.display = 'block';
             if (swapSection) swapSection.style.display = 'none';
+            if (priceInput) priceInput.disabled = false;
+            if (cashTopUpInput) cashTopUpInput.disabled = true;
         } else if (val === 'Swap' || val === '2') {
             if (priceSection) priceSection.style.display = 'none';
             if (swapSection) swapSection.style.display = 'block';
+            if (priceInput) priceInput.disabled = true;
+            if (cashTopUpInput) cashTopUpInput.disabled = false;
         } else { // "Both" or '3'
             if (priceSection) priceSection.style.display = 'block';
             if (swapSection) swapSection.style.display = 'block';
+            if (priceInput) priceInput.disabled = false;
+            if (cashTopUpInput) cashTopUpInput.disabled = false;
         }
     }
 

@@ -27,11 +27,10 @@ namespace SwapIt.DAL.Data.Configurations
             // Concurrency token: prevents double reservation race conditions during checkout or swap (BR-04)
             builder.Property(l => l.RowVersion).IsRowVersion();
 
-            // Check constraints: ensure positive price when set and non-negative cash top-up (BR-01, BR-10)
+            // Check constraint: sale prices must be positive when set (BR-01)
             builder.ToTable(t =>
             {
                 t.HasCheckConstraint("CK_Listing_Price", "\"Price\" IS NULL OR \"Price\" > 0");
-                t.HasCheckConstraint("CK_Listing_CashTopUp", "\"CashTopUp\" >= 0");
             });
 
             // Global soft-delete query filter: hides soft-deleted listings from all standard LINQ queries (BR-14)

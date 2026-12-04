@@ -501,8 +501,6 @@ namespace SwapIt.DAL.Migrations
 
                     b.ToTable("Listings", t =>
                         {
-                            t.HasCheckConstraint("CK_Listing_CashTopUp", "\"CashTopUp\" >= 0");
-
                             t.HasCheckConstraint("CK_Listing_Price", "\"Price\" IS NULL OR \"Price\" > 0");
                         });
                 });

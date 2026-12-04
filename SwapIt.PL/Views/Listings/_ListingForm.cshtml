@@ -1,3 +1,4 @@
+@using System.Globalization
 @model SwapIt.PL.ViewModels.ListingFormViewModel
 
 <form asp-controller="Listings" asp-action="@(Model.Id.HasValue ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" novalidate id="listingMainForm">
@@ -124,7 +125,7 @@
             <label asp-for="Price" class="form-label fw-bold"></label>
             <div class="input-group" style="max-width: 300px;">
                 <span class="input-group-text fw-bold">EGP</span>
-                <input asp-for="Price" class="form-control" type="number" step="0.01" min="1" placeholder="0.00" />
+                <input id="Price" name="Price" value="@(Model.Price?.ToString(CultureInfo.InvariantCulture) ?? string.Empty)" class="form-control" type="number" step="0.01" min="1" max="1000000" placeholder="0.00" />
             </div>
             <span asp-validation-for="Price" class="text-danger small mt-1 d-block"></span>
             <div class="form-text text-muted" style="font-size: 0.775rem;">Platform simulated commission will be deducted upon successful sale.</div>
@@ -177,7 +178,7 @@
                 <label asp-for="CashTopUp" class="form-label small fw-bold text-muted"></label>
                 <div class="input-group" style="max-width: 300px;">
                     <span class="input-group-text fw-bold">EGP</span>
-                    <input asp-for="CashTopUp" class="form-control form-control-sm" type="number" step="1" placeholder="0" />
+                    <input id="CashTopUp" name="CashTopUp" value="@Model.CashTopUp.ToString(CultureInfo.InvariantCulture)" class="form-control form-control-sm" type="number" step="any" placeholder="0.00" />
                 </div>
                 <div class="form-text text-muted" style="font-size: 0.775rem;">
                     Positive value: You offer to add cash. Negative value: You expect buyer to add cash. Zero: Even swap.
