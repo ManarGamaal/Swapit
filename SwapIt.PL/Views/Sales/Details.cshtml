@@ -1,7 +1,7 @@
 @model SwapIt.PL.ViewModels.SellerOrderDetailsViewModel
 @{
     ViewData["Title"] = $"Manage Sale #{Model.OrderNumber}";
-    var img = !string.IsNullOrEmpty(Model.CoverImagePath) ? Model.CoverImagePath : "/images/placeholder.svg";
+    var img = Url.ToImageUrl(Model.CoverImagePath);
 }
 
 <div class="container py-5">

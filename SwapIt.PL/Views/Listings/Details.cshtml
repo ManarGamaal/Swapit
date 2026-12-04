@@ -41,7 +41,7 @@
 
                 <!-- Main Gallery Image Container -->
                 <div class="gallery-main">
-                    <img id="mainGalleryImage" src="@primaryImage" alt="@listing.Title" />
+                    <img id="mainGalleryImage" src="@Url.ToImageUrl(primaryImage)" alt="@listing.Title" />
                 </div>
 
                 <!-- Thumbnails Bar (if more than 1 image) -->
@@ -52,8 +52,8 @@
                             @for (int i = 0; i < images.Count; i++)
                             {
                                 var img = images[i];
-                                <div class="thumb-item @(img.ImagePath == primaryImage ? "active" : "")" data-full-src="@img.ImagePath">
-                                    <img src="@img.ImagePath" alt="@listing.Title thumbnail @(i + 1)" />
+                                <div class="thumb-item @(img.ImagePath == primaryImage ? "active" : "")" data-full-src="@Url.ToImageUrl(img.ImagePath)">
+                                    <img src="@Url.ToImageUrl(img.ImagePath)" alt="@listing.Title thumbnail @(i + 1)" />
                                 </div>
                             }
                         </div>
@@ -302,7 +302,7 @@
                             var sellerAvatar = !string.IsNullOrEmpty(listing.Owner?.AvatarPath) ? listing.Owner.AvatarPath : "/images/placeholder.svg";
                             var sellerName = listing.Owner?.FullName ?? "SwapIt Community Member";
                         }
-                        <img src="@sellerAvatar" alt="@sellerName" class="rounded-circle border shadow-xs object-fit-cover" style="width: 56px; height: 56px;" />
+                        <img src="@Url.ToImageUrl(sellerAvatar)" alt="@sellerName" class="rounded-circle border shadow-xs object-fit-cover" style="width: 56px; height: 56px;" />
                         <div>
                             <h6 class="fw-bold mb-0 text-dark">
                                 <a asp-controller="Users" asp-action="Profile" asp-route-id="@listing.OwnerId" class="text-dark text-decoration-none">

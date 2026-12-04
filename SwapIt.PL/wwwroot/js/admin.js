@@ -4,18 +4,7 @@
 
 document.addEventListener('DOMContentLoaded', function () {
 
-    // 1. Image Fallback Handling (Capturing Event - No inline onerror needed)
-    const placeholderUrl = '/images/placeholder.svg';
-    document.addEventListener('error', function (e) {
-        if (e.target && e.target.tagName && e.target.tagName.toLowerCase() === 'img') {
-            if (!e.target.dataset.triedFallback) {
-                e.target.dataset.triedFallback = 'true';
-                e.target.src = placeholderUrl;
-            }
-        }
-    }, true);
-
-    // 2. Mobile Sidebar Toggle
+    // 1. Mobile Sidebar Toggle
     const adminSidebarToggle = document.getElementById('adminSidebarToggle');
     const adminSidebar = document.querySelector('.admin-sidebar');
     if (adminSidebarToggle && adminSidebar) {
@@ -24,13 +13,13 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // 3. Bootstrap Tooltips Initialization
+    // 2. Bootstrap Tooltips Initialization
     const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
     tooltipTriggerList.forEach(function (tooltipTriggerEl) {
         new bootstrap.Tooltip(tooltipTriggerEl);
     });
 
-    // 4. Listings Management Action Modal (Deactivate / Reactivate / Remove)
+    // 3. Listings Management Action Modal (Deactivate / Reactivate / Remove)
     const listingActionModal = document.getElementById('actionReasonModal');
     if (listingActionModal) {
         listingActionModal.addEventListener('show.bs.modal', function (event) {
@@ -67,7 +56,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // 5. Dashboard Revenue & Orders Line Chart (Chart.js)
+    // 4. Dashboard Revenue & Orders Line Chart (Chart.js)
     const dashboardChartEl = document.getElementById('dashboardRevenueChart');
     const dashboardDataScript = document.getElementById('dashboardChartData');
     if (dashboardChartEl && typeof Chart !== 'undefined' && dashboardDataScript) {
@@ -134,7 +123,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    // 6. Revenue Report Timeline Bar Chart (Chart.js)
+    // 5. Revenue Report Timeline Bar Chart (Chart.js)
     const revenueChartEl = document.getElementById('revenueTimelineChart');
     const revenueDataScript = document.getElementById('revenueChartData');
     if (revenueChartEl && typeof Chart !== 'undefined' && revenueDataScript) {
@@ -170,7 +159,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    // 7. Moderation Reports Review & Dismiss Modal
+    // 6. Moderation Reports Review & Dismiss Modal
     const resolveReportModal = document.getElementById('resolveReportModal');
     if (resolveReportModal) {
         resolveReportModal.addEventListener('show.bs.modal', function (event) {
@@ -210,7 +199,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // 8. Reusable Confirm Modal Wiring for Admin
+    // 7. Reusable Confirm Modal Wiring for Admin
     const confirmModalEl = document.getElementById('confirmModal');
     if (confirmModalEl) {
         confirmModalEl.addEventListener('show.bs.modal', function (event) {

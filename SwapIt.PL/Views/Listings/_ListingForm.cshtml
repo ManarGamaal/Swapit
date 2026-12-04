@@ -219,7 +219,7 @@
                     var img = Model.ExistingImages[i];
                     <div class="col-6 col-sm-4 col-md-3 preview-card-existing">
                         <div class="card h-100 border rounded-3 overflow-hidden shadow-xs position-relative">
-                            <img src="@img.ImagePath" class="w-100 object-fit-cover" style="height: 140px;" alt="Existing photo" />
+                            <img src="@Url.ToImageUrl(img.ImagePath)" class="w-100 object-fit-cover" style="height: 140px;" alt="Existing photo" />
                             @if (i == 0 || img.IsCover)
                             {
                                 <span class="badge bg-teal position-absolute top-0 start-0 m-2 shadow-xs badge-cover" style="background-color: var(--primary-teal);">Cover Photo</span>

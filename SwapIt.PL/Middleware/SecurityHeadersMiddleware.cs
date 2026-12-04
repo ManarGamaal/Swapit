@@ -27,6 +27,7 @@ namespace SwapIt.PL.Middleware
 
             var isReportOnly = _configuration.GetValue<bool>("Security:CspReportOnly", false);
             var headerName = isReportOnly ? "Content-Security-Policy-Report-Only" : "Content-Security-Policy";
+            var storageImageSource = GetStorageImageSource();
 
             // Strict Content Security Policy
             var cspPolicy =
@@ -35,7 +36,7 @@ namespace SwapIt.PL.Middleware
                 "style-src 'self' https://fonts.googleapis.com https://cdn.jsdelivr.net; " +
                 "style-src-attr 'unsafe-inline'; " +
                 "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; " +
-                "img-src 'self' data:; " +
+                $"img-src 'self' data:{(storageImageSource == null ? string.Empty : $" {storageImageSource}")}; " +
                 "connect-src 'self'; " +
                 "frame-ancestors 'none'; " +
                 "base-uri 'self'; " +
@@ -55,6 +56,18 @@ namespace SwapIt.PL.Middleware
             });
 
             await _next(context);
+        }
+
+        private string? GetStorageImageSource()
+        {
+            var publicBaseUrl = _configuration["Storage:PublicBaseUrl"];
+            if (!Uri.TryCreate(publicBaseUrl, UriKind.Absolute, out var storageUri) ||
+                (storageUri.Scheme != Uri.UriSchemeHttp && storageUri.Scheme != Uri.UriSchemeHttps))
+            {
+                return null;
+            }
+
+            return storageUri.GetLeftPart(UriPartial.Authority);
         }
     }
 }

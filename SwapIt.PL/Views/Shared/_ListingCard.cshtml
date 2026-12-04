@@ -15,7 +15,7 @@
     @* Image Container with Badges *@
     <div class="image-wrapper">
         <a asp-controller="Listings" asp-action="Details" asp-route-id="@Model.Id" class="d-block w-100 h-100">
-            <img src="@coverImg" alt="@Model.Title" loading="lazy" />
+            <img src="@Url.ToImageUrl(coverImg)" alt="@Model.Title" loading="lazy" />
         </a>
 
         @* Status Ribbon if not Active *@

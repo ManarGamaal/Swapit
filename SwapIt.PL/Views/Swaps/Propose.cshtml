@@ -37,7 +37,7 @@
                 <div class="card-body p-3 p-md-4">
                     <div class="row align-items-center g-3">
                         <div class="col-auto">
-                            <img src="@(string.IsNullOrEmpty(Model.TargetListingImagePath) ? Url.Content("~/images/placeholder.svg") : Model.TargetListingImagePath)" 
+                            <img src="@Url.ToImageUrl(Model.TargetListingImagePath)"
                                  alt="@Model.TargetListingTitle" 
                                  class="rounded-3 object-fit-cover border" 
                                  style="width: 100px; height: 100px;" />
@@ -150,7 +150,7 @@
                                                                     ?? item.Listing.ListingImages?.FirstOrDefault()?.ImagePath 
                                                                     ?? "~/images/placeholder.svg";
                                                     }
-                                                    <img src="@Url.Content(cover)" 
+                                                    <img src="@Url.ToImageUrl(cover)"
                                                          alt="@item.Listing.Title" 
                                                          class="rounded-2 object-fit-cover border" 
                                                          style="width: 72px; height: 72px;" />

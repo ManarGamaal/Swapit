@@ -11,7 +11,7 @@
             <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
                 <div class="card-body text-center p-4 border-bottom bg-light">
                     <div class="position-relative d-inline-block mb-3">
-                        <img src="@avatarSrc" id="sidebarAvatarImage" alt="@Model.FullName" class="rounded-circle border shadow-sm object-fit-cover" style="width: 88px; height: 88px;" />
+                        <img src="@Url.ToImageUrl(avatarSrc)" id="sidebarAvatarImage" alt="@Model.FullName" class="rounded-circle border shadow-sm object-fit-cover" style="width: 88px; height: 88px;" />
                     </div>
                     <h5 class="fw-bold mb-0 text-dark">@Model.FullName</h5>
                     <div class="text-muted small">@Model.Email</div>
@@ -57,7 +57,7 @@
                         <!-- Avatar Preview & Upload -->
                         <div class="mb-4 d-flex flex-column flex-sm-row align-items-sm-center gap-4 p-3 bg-light rounded-3 border">
                             <div class="position-relative">
-                                <img src="@avatarSrc" id="avatarPreviewImage" alt="Avatar Preview" class="rounded-circle border shadow-xs object-fit-cover" style="width: 80px; height: 80px;" />
+                                <img src="@Url.ToImageUrl(avatarSrc)" id="avatarPreviewImage" alt="Avatar Preview" class="rounded-circle border shadow-xs object-fit-cover" style="width: 80px; height: 80px;" />
                             </div>
                             <div class="flex-grow-1">
                                 <label asp-for="AvatarFile" class="form-label fw-bold mb-1"></label>

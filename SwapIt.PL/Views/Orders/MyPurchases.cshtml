@@ -19,7 +19,7 @@
         <div class="row g-3">
             @foreach (var order in Model.Orders)
             {
-                var img = !string.IsNullOrEmpty(order.CoverImagePath) ? order.CoverImagePath : "/images/placeholder.svg";
+                var img = Url.ToImageUrl(order.CoverImagePath);
 
                 <div class="col-12">
                     <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">

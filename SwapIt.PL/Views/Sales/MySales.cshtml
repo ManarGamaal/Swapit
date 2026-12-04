@@ -44,7 +44,7 @@
         <div class="row g-3">
             @foreach (var sale in Model.Orders)
             {
-                var img = !string.IsNullOrEmpty(sale.CoverImagePath) ? sale.CoverImagePath : "/images/placeholder.svg";
+                var img = Url.ToImageUrl(sale.CoverImagePath);
 
                 <div class="col-12">
                     <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">

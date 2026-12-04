@@ -63,7 +63,7 @@
                     {
                         <div class="col-6 col-md-3">
                             <label class="d-block border rounded p-2 h-100">
-                                <img src="@image.ImagePath" alt="Listing image" class="img-fluid rounded mb-2" />
+                                <img src="@Url.ToImageUrl(image.ImagePath)" alt="Listing image" class="img-fluid rounded mb-2" />
                                 <span class="form-check">
                                     <input class="form-check-input" type="checkbox" name="KeepImageIds" value="@image.Id" checked="@(Model.KeepImageIds.Contains(image.Id))" />
                                     <span class="form-check-label">Keep image</span>

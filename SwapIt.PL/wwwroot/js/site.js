@@ -4,25 +4,7 @@
 
 document.addEventListener('DOMContentLoaded', function () {
 
-    // 1. Image Fallback Handling (Capturing Event - Replaces all inline onerror attributes)
-    const placeholderUrl = '/images/placeholder.svg';
-    document.addEventListener('error', function (e) {
-        if (e.target && e.target.tagName && e.target.tagName.toLowerCase() === 'img') {
-            if (!e.target.dataset.triedFallback) {
-                e.target.dataset.triedFallback = 'true';
-                e.target.src = placeholderUrl;
-            }
-        }
-    }, true);
-
-    // Initial check for images that failed before script loaded
-    document.querySelectorAll('img').forEach(function (img) {
-        if (img.complete && img.naturalHeight === 0) {
-            img.src = placeholderUrl;
-        }
-    });
-
-    // 2. Navigation History Back Actions (Replaces javascript:history.back() URLs)
+    // 1. Navigation History Back Actions (Replaces javascript:history.back() URLs)
     document.addEventListener('click', function (e) {
         const backBtn = e.target.closest('[data-action="history-back"]');
         if (backBtn) {
@@ -31,7 +13,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // 3. Form Submit-Button Loading State
+    // 2. Form Submit-Button Loading State
     document.querySelectorAll('form').forEach(function (form) {
         form.addEventListener('submit', function (e) {
             if (typeof $(form).valid === 'function' && !$(form).valid()) {
@@ -48,7 +30,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // 3b. Show / hide password toggle (eye icon) on every password field inside an input-group
+    // 2b. Show / hide password toggle (eye icon) on every password field inside an input-group
     document.querySelectorAll('.input-group input[type="password"]').forEach(function (input) {
         const group = input.closest('.input-group');
         if (!group || input.dataset.passwordToggleInitialized === 'true') return;
@@ -74,7 +56,7 @@ document.addEventListener('DOMContentLoaded', function () {
         group.appendChild(btn);
     });
 
-    // 3c. Favorite hearts: toggle in place (AJAX) instead of navigating to the Favorites page
+    // 2c. Favorite hearts: toggle in place (AJAX) instead of navigating to the Favorites page
     function showFavoriteNotice(message) {
         const el = document.createElement('div');
         el.className = 'alert alert-danger shadow position-fixed bottom-0 end-0 m-3 small';
@@ -146,7 +128,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // 4. Reusable Confirm Modal Wiring
+    // 3. Reusable Confirm Modal Wiring
     const confirmModalEl = document.getElementById('confirmModal');
     if (confirmModalEl) {
         confirmModalEl.addEventListener('show.bs.modal', function (event) {
@@ -183,7 +165,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // 5. Listing Details Gallery Thumbnail Switcher
+    // 4. Listing Details Gallery Thumbnail Switcher
     const mainGalleryImage = document.getElementById('mainGalleryImage');
     const thumbnails = document.querySelectorAll('.thumb-item');
     if (mainGalleryImage && thumbnails.length > 0) {
@@ -199,7 +181,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // 6. Avatar Upload File Preview
+    // 5. Avatar Upload File Preview
     const avatarInput = document.getElementById('avatarFileInput');
     const avatarPreview = document.getElementById('avatarPreviewImage');
     if (avatarInput && avatarPreview) {
@@ -215,7 +197,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // 7. Interactive Star Rating Widget (Reviews/Create)
+    // 6. Interactive Star Rating Widget (Reviews/Create)
     const starWidget = document.getElementById('starRatingWidget');
     const ratingInput = document.getElementById('ratingInput');
     const ratingLabel = document.getElementById('ratingLabel');
@@ -261,7 +243,7 @@ document.addEventListener('DOMContentLoaded', function () {
         updateStars(initVal);
     }
 
-    // 8. Textarea Character Counters
+    // 7. Textarea Character Counters
     function setupCharCounter(textareaId, counterId, maxLen) {
         const textarea = document.getElementById(textareaId);
         const counter = document.getElementById(counterId);
@@ -278,7 +260,7 @@ document.addEventListener('DOMContentLoaded', function () {
     setupCharCounter('Comment', 'reviewCharCounter', 1000);
     setupCharCounter('Message', 'charCounter', 500);
 
-    // 9. Swap Proposal Selectable Item Cards (Swaps/Propose)
+    // 8. Swap Proposal Selectable Item Cards (Swaps/Propose)
     const proposalRadios = document.querySelectorAll('.item-radio');
     if (proposalRadios.length > 0) {
         proposalRadios.forEach(function (radio) {
@@ -298,7 +280,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // 10. Swap Confirmation Address Radio Cards (SwapOrders/Confirm)
+    // 9. Swap Confirmation Address Radio Cards (SwapOrders/Confirm)
     const addressRadios = document.querySelectorAll('.address-radio');
     if (addressRadios.length > 0) {
         addressRadios.forEach(function (radio) {

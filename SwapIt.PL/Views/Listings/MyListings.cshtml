@@ -73,7 +73,7 @@
                             <!-- Image -->
                             <div class="col-auto">
                                 <a asp-controller="Listings" asp-action="Details" asp-route-id="@item.Id" class="d-block rounded-2 overflow-hidden position-relative" style="width: 100px; height: 80px;">
-                                    <img src="@coverImg" alt="@item.Title" class="w-100 h-100 object-fit-cover" />
+                                    <img src="@Url.ToImageUrl(coverImg)" alt="@item.Title" class="w-100 h-100 object-fit-cover" />
                                     @if (item.Status == SwapIt.DAL.Models.Enums.ListingStatus.Reserved)
                                     {
                                         <span class="badge bg-primary position-absolute bottom-0 start-0 m-1" style="font-size: 0.65rem;">Reserved</span>

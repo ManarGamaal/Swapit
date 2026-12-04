@@ -1,7 +1,7 @@
 @model SwapIt.PL.ViewModels.OrderConfirmationViewModel
 @{
     ViewData["Title"] = $"Order Placed #{Model.OrderNumber}";
-    var img = !string.IsNullOrEmpty(Model.ListingImagePath) ? Model.ListingImagePath : "/images/placeholder.svg";
+    var img = Url.ToImageUrl(Model.ListingImagePath);
 }
 
 <div class="container py-5 text-center">

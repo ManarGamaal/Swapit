@@ -83,7 +83,7 @@
                             <div class="list-group-item px-0 py-3">
                                 <div class="row align-items-center g-3">
                                     <div class="col-auto">
-                                        <img src="@(string.IsNullOrEmpty(item.ImagePath) ? Url.Content("~/images/placeholder.svg") : item.ImagePath)" 
+                                        <img src="@Url.ToImageUrl(item.ImagePath)"
                                              alt="@item.TitleSnapshot" 
                                              class="rounded-3 object-fit-cover border" 
                                              style="width: 72px; height: 72px;" />

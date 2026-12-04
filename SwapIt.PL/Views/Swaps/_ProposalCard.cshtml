@@ -26,7 +26,7 @@
                             @(isReceived ? "Offered by Proposer" : "Your Offered Item")
                         </div>
                         <div class="d-flex flex-column flex-sm-row align-items-center gap-2">
-                            <img src="@(string.IsNullOrEmpty(Model.OfferedImagePath) ? Url.Content("~/images/placeholder.svg") : Model.OfferedImagePath)" 
+                            <img src="@Url.ToImageUrl(Model.OfferedImagePath)"
                                  alt="@Model.OfferedTitle" 
                                  class="rounded-2 object-fit-cover border" 
                                  style="width: 56px; height: 56px;" />
@@ -50,7 +50,7 @@
                             @(isReceived ? "Your Listing" : "Target Listing")
                         </div>
                         <div class="d-flex flex-column flex-sm-row align-items-center gap-2">
-                            <img src="@(string.IsNullOrEmpty(Model.TargetImagePath) ? Url.Content("~/images/placeholder.svg") : Model.TargetImagePath)" 
+                            <img src="@Url.ToImageUrl(Model.TargetImagePath)"
                                  alt="@Model.TargetTitle" 
                                  class="rounded-2 object-fit-cover border" 
                                  style="width: 56px; height: 56px;" />

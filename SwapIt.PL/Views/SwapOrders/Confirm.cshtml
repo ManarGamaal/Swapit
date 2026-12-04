@@ -105,7 +105,7 @@
                             <div class="col-sm-5 text-center text-sm-start">
                                 <span class="badge bg-light text-muted border mb-2">You Give</span>
                                 <div class="d-flex align-items-center gap-2">
-                                    <img src="@(string.IsNullOrEmpty(Model.MyItemImagePath) ? Url.Content("~/images/placeholder.svg") : Model.MyItemImagePath)" 
+                                    <img src="@Url.ToImageUrl(Model.MyItemImagePath)"
                                          alt="@Model.MyItemTitle" 
                                          class="rounded-3 object-fit-cover border" 
                                          style="width: 64px; height: 64px;" />
@@ -125,7 +125,7 @@
                             <div class="col-sm-5 text-center text-sm-start">
                                 <span class="badge bg-teal-subtle text-teal border border-teal-subtle mb-2">You Receive</span>
                                 <div class="d-flex align-items-center gap-2">
-                                    <img src="@(string.IsNullOrEmpty(Model.OtherItemImagePath) ? Url.Content("~/images/placeholder.svg") : Model.OtherItemImagePath)" 
+                                    <img src="@Url.ToImageUrl(Model.OtherItemImagePath)"
                                          alt="@Model.OtherItemTitle" 
                                          class="rounded-3 object-fit-cover border" 
                                          style="width: 64px; height: 64px;" />

@@ -16,6 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\SwapIt.PL\SwapIt.PL.csproj" />
     <ProjectReference Include="..\SwapIt.DAL\SwapIt.DAL.csproj" />
     <ProjectReference Include="..\SwapIt.BLL\SwapIt.BLL.csproj" />
   </ItemGroup>
